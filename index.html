@@ -62,6 +62,17 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .tb-label-text { display: inline; }
+    @media (max-width: 639px) {
+      .toolbar-inner { flex-wrap: nowrap; gap: 6px; }
+      .toolbar-center { flex-wrap: nowrap; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .toolbar-center::-webkit-scrollbar { display: none; }
+      #tb-identity-pill { display: none; }
+      #tb-joined-pill .tb-label-text,
+      #tb-refresh-sync-btn .tb-label-text,
+      #tb-theme-toggle-btn .tb-label-text { display: none; }
+      .toolbar-btn, .toolbar-static-pill { padding: 5px 8px; font-size: 11px; flex-shrink: 0; }
+    }
     .logo-badge { display: flex; align-items: center; gap: 8px; }
     .logo-icon {
       width: 32px;
@@ -777,13 +788,12 @@
       </div>
 
       <div class="toolbar-center">
-        <span class="toolbar-static-pill">🙋 <strong id="tb-identity-label" style="color: #fde68a;">ยังไม่ลงชื่อ</strong></span>
-        <span class="toolbar-static-pill" style="background: rgba(16, 185, 129, 0.15); border-color: var(--success); color: #a7f3d0;">
-          👥 <strong id="tb-joined-count">0</strong> คน
+        <span id="tb-identity-pill" class="toolbar-static-pill">🙋 <strong id="tb-identity-label" style="color: #fde68a;">ยังไม่ลงชื่อ</strong></span>
+        <span id="tb-joined-pill" class="toolbar-static-pill" style="background: rgba(16, 185, 129, 0.15); border-color: var(--success); color: #a7f3d0;">
+          👥 <strong id="tb-joined-count">0</strong><span class="tb-label-text"> คน</span>
         </span>
-        <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">🔄 รีเฟรช</button>
-        <button id="tb-sound-toggle-btn" class="toolbar-btn green-status" type="button" title="เปิด/ปิดเสียงเตือนนับถอยหลังและเสียงเฉลย">🔊 เสียง</button>
-        <button id="tb-theme-toggle-btn" class="toolbar-btn orange-status" type="button" title="สลับโหมดสว่าง / โหมดมืด">🌙 มืด</button>
+        <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">🔄<span class="tb-label-text"> รีเฟรช</span></button>
+        <button id="tb-theme-toggle-btn" class="toolbar-btn orange-status" type="button" title="สลับโหมดสว่าง / โหมดมืด">🌙<span class="tb-label-text"> มืด</span></button>
         <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
         <button id="tb-line-export-btn" class="toolbar-btn green-status admin-only-control" data-admin-scope="core" type="button" style="display: none;">📋 สรุปส่ง LINE</button>
         <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" data-admin-scope="super" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองปีใหม่เมื่อเวลานับถอยหลังสิ้นสุดลง (เฉพาะเครื่อง Super Host)">👁️ พรีวิวจบ Countdown</button>
@@ -1916,58 +1926,7 @@
         }
       }
 
-      /* === 📱 HAPTIC VIBRATION & 🔊 WEB AUDIO SOUND HELPER === */
-      let soundMuted = false;
-      let audioCtxRef = null;
-
-      function getAudioContext() {
-        if (soundMuted) return null;
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return null;
-          if (!audioCtxRef) audioCtxRef = new Ctx();
-          if (audioCtxRef.state === 'suspended') audioCtxRef.resume().catch(() => {});
-          return audioCtxRef;
-        } catch (e) { return null; }
-      }
-
-      function playCountdownTickSound(isUrgent) {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        try {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = isUrgent ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(isUrgent ? 880 : 580, ctx.currentTime);
-          gain.gain.setValueAtTime(isUrgent ? 0.14 : 0.07, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.095);
-        } catch (e) {}
-      }
-
-      function playRevealChimeSound() {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        try {
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const t0 = ctx.currentTime + idx * 0.085;
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, t0);
-            gain.gain.setValueAtTime(0.14, t0);
-            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + 0.29);
-          });
-        } catch (e) {}
-      }
+      /* === 📱 HAPTIC VIBRATION HELPER === */
 
       function triggerHapticVibration(pattern) {
         try {
@@ -2358,7 +2317,7 @@
       function applyThemeMode(isLight) {
         document.body.classList.toggle('light-mode', isLight);
         if (themeBtn) {
-          themeBtn.textContent = isLight ? '🌙 มืด' : '☀️ สว่าง';
+          themeBtn.innerHTML = isLight ? '🌙<span class="tb-label-text"> มืด</span>' : '☀️<span class="tb-label-text"> สว่าง</span>';
           themeBtn.classList.toggle('orange-status', isLight);
         }
       }
@@ -2378,23 +2337,6 @@
         });
       }
 
-      // Sound Toggle Button (Web Audio API)
-      const soundBtn = document.getElementById('tb-sound-toggle-btn');
-      if (soundBtn) {
-        soundBtn.addEventListener('click', () => {
-          soundMuted = !soundMuted;
-          if (!soundMuted) {
-            getAudioContext();
-            playCountdownTickSound(false);
-            soundBtn.textContent = '🔊 เสียง';
-            soundBtn.classList.add('green-status');
-          } else {
-            soundBtn.textContent = '🔇 ปิดเสียง';
-            soundBtn.classList.remove('green-status');
-          }
-        });
-      }
-
       // Manual Live Refresh Button (แก้ปัญหา iOS/Safari ตัด SSE ตอนล็อกจอ)
       const refreshBtn = document.getElementById('tb-refresh-sync-btn');
       refreshBtn.addEventListener('click', async () => {
@@ -2407,7 +2349,7 @@
         renderAll();
         checkPendingWinnerPopups();
         checkMyGiftQueueTurnPopup();
-        setTimeout(() => { refreshBtn.textContent = '🔄 รีเฟรช'; }, 400);
+        setTimeout(() => { refreshBtn.innerHTML = '🔄<span class="tb-label-text"> รีเฟรช</span>'; }, 400);
       });
 
       // Participant Check-in
@@ -2515,7 +2457,47 @@
           broadcastLocalOnly('guest_idle');
         }
       }
+      let hostWakeLockSentinel = null;
+      let hostWakeLockRequesting = false;
+
+      async function requestHostWakeLock() {
+        if (!isAnyAdmin()) {
+          await releaseHostWakeLock();
+          return;
+        }
+        if (!('wakeLock' in navigator) || typeof navigator.wakeLock?.request !== 'function') return;
+        if (document.visibilityState !== 'visible') return;
+        if (hostWakeLockSentinel && !hostWakeLockSentinel.released) return;
+        if (hostWakeLockRequesting) return;
+
+        hostWakeLockRequesting = true;
+        try {
+          const sentinel = await navigator.wakeLock.request('screen');
+          hostWakeLockSentinel = sentinel;
+          sentinel.addEventListener('release', () => {
+            if (hostWakeLockSentinel === sentinel) {
+              hostWakeLockSentinel = null;
+            }
+          });
+        } catch (e) {
+          hostWakeLockSentinel = null;
+        } finally {
+          hostWakeLockRequesting = false;
+        }
+      }
+
+      async function releaseHostWakeLock() {
+        const cur = hostWakeLockSentinel;
+        hostWakeLockSentinel = null;
+        if (cur && typeof cur.release === 'function' && !cur.released) {
+          try { await cur.release(); } catch (e) {}
+        }
+      }
+
       async function handleScreenWake() {
+        if (document.visibilityState === 'visible' && isAnyAdmin()) {
+          await requestHostWakeLock();
+        }
         if (getFirebaseRootUrl()) {
           await fetchFirebaseRoomOnce();
         }
@@ -2551,6 +2533,11 @@
           state.adminLevel = 'super';
         }
         const isAdmin = isAnyAdmin();
+        if (isAdmin) {
+          requestHostWakeLock();
+        } else {
+          releaseHostWakeLock();
+        }
         document.querySelectorAll('.admin-only-control').forEach(el => {
           const scope = el.getAttribute('data-admin-scope') || 'super';
           let allowed = false;
@@ -3528,7 +3515,6 @@
         }
         const picked = remaining[Math.floor(Math.random() * remaining.length)];
         bg.calledNumbers.push(picked);
-        playCountdownTickSound(true);
         triggerHapticVibration(35);
         if (bg.calledNumbers.length >= 25) {
           clearBingoAutoTimer();
@@ -3740,8 +3726,6 @@
         };
         bg.claims.push(claimObj);
         bg.claims.sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0));
-
-        playRevealChimeSound();
         triggerGrandConfetti();
         triggerHapticVibration([150, 70, 200]);
 
@@ -3966,7 +3950,6 @@
           const remMs = getLocalUniqueRemainingMs(cur);
           const remSec = Math.ceil(remMs / 1000);
           if (cur.timeLeft !== remSec && remSec > 0) {
-            playCountdownTickSound(remSec <= 5);
           }
           cur.timeLeft = remSec;
           const tc = document.getElementById('unique-timer-circle');
@@ -4064,8 +4047,6 @@
         ug.winnerId = winner ? winner.id : '';
         ug.winnerName = winner ? winner.name : '';
         ug.finalBreakdown = { rule: ug.rule, maxNum: ug.maxNum, byNum: serializedByNum, winNum };
-
-        playRevealChimeSound();
         if (winner && winNum !== null) {
           const ruleLabel = ug.rule === 'highest' ? 'มากสุดไม่ซ้ำใคร' : 'น้อยสุดไม่ซ้ำใคร';
           const prizeFull = `${ug.prize} (เลข ${winNum} • ${ruleLabel})`;
@@ -4421,7 +4402,6 @@
           timestamp: new Date().toLocaleTimeString('th-TH')
         });
         triggerWinnerNotification(chosen.id, chosen.name, prizeName, 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม');
-        playRevealChimeSound();
         renderWinners();
         renderCostumeVote();
         syncAdminCore('costume_winner_awarded');
@@ -4619,7 +4599,6 @@
           const remMs = getLocalKahootRemainingMs(cur);
           const remSec = Math.ceil(remMs / 1000);
           if (cur.timeLeft !== remSec && remSec > 0) {
-            playCountdownTickSound(remSec <= 5);
           }
           cur.timeLeft = remSec;
           const tc = document.getElementById('mr-timer-circle');
@@ -4891,8 +4870,6 @@
           slowestOutId,
           bucketsByChoice: buckets.map(b => b.map(item => item.id))
         };
-
-        playRevealChimeSound();
         triggerGrandConfetti();
 
         if (nextSurvivors.length === 1) {
@@ -4970,7 +4947,6 @@
           timestamp: new Date().toLocaleTimeString('th-TH')
         });
         triggerWinnerNotification(w.id, w.name, mr.prize, 'แชมป์ Minority Rule (เสียงข้างน้อยรอด)');
-        playRevealChimeSound();
         triggerGrandConfetti();
         renderWinners();
         renderKahootGame();
@@ -5342,7 +5318,6 @@
           if (state.witsGame.phase !== 'asking') { clearInterval(witsTimerInterval); witsTimerInterval = null; return; }
           const rem = getLocalRoundRemainingSec(state.witsGame);
           if (state.witsGame.timeLeft !== rem && rem > 0) {
-            playCountdownTickSound(rem <= 5);
           }
           state.witsGame.timeLeft = rem;
           const cEl = document.getElementById('wits-timer-circle');
@@ -5529,8 +5504,6 @@
         wg.timeUp = true;
         wg.timeLeft = 0;
         wg.winnerIds = winners.map(w => w.id);
-
-        playRevealChimeSound();
         // บันทึกลงประวัติผู้โชคดีและเด้งป๊อปอัพรางวัลเฉพาะข้อเล่นจริงเท่านั้น (ข้อทดลองเล่น/ซ้อมมือจะไม่ปะปนในประวัติ)
         if (qMode !== 'practice') {
           winners.forEach((w, idx) => {
