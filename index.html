@@ -10,13 +10,13 @@
   <style>
     /* === 1. MOBILE-FIRST DESIGN TOKENS & BASE === */
     :root {
-      --bg: #090e1a;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #162240 0%, #050811 85%);
-      --surface: #111a2e;
-      --surface-elevated: #1a2642;
-      --border: #243861;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0e1629;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e2f56 0%, #0a1020 85%);
+      --surface: #16223b;
+      --surface-elevated: #223254;
+      --border: #334e80;
+      --ink: #ffffff;
+      --muted: #cbd5e1;
       --brand: #f59e0b;
       --brand-hover: #d97706;
       --brand-ink: #020617;
@@ -96,7 +96,7 @@
     .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #a7f3d0; }
     .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.2); border-color: var(--brand); color: #fde68a; }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 10px; position: relative; z-index: 10; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 6px; position: relative; z-index: 10; }
     @media (min-width: 768px) { .container { padding: 16px; } }
 
     /* === 3. HERO COUNTDOWN (COMPACT ON PORTRAIT MOBILE) === */
@@ -155,8 +155,8 @@
     .action-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 4px;
+      margin-bottom: 12px;
     }
     .unique-num-grid {
       display: grid;
@@ -255,7 +255,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 4px;
+      padding: 8px 2px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -274,8 +274,14 @@
     .action-info { min-width: 0; width: 100%; }
     .action-badge { font-size: 9px; font-weight: 700; color: var(--brand); display: none; }
     @media (min-width: 860px) { .action-badge { display: block; text-transform: uppercase; } }
-    .action-title { font-size: 10.5px; font-weight: 700; margin: 0; color: #fff; line-height: 1.2; word-break: break-word; }
-    @media (min-width: 860px) { .action-title { font-size: 13px; } }
+    .action-title { font-size: 12px; font-weight: 700; margin: 0; color: var(--ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-title-full { display: none; }
+    .action-title-short { display: inline; }
+    @media (min-width: 860px) {
+      .action-title { font-size: 13px; white-space: normal; overflow: visible; text-overflow: clip; }
+      .action-title-short { display: none; }
+      .action-title-full { display: inline; }
+    }
 
     .module-split-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     @media (min-width: 1024px) { .module-split-layout { grid-template-columns: 1.38fr 0.72fr; gap: 20px; } }
@@ -453,9 +459,166 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: linear-gradient(180deg, #172340 0%, #0d1527 100%); border: 2px solid var(--brand); border-radius: 20px; max-width: 440px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px 18px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.75); }
+
+    /* Status Pill & Dynamic Tone Classes (ทำงานถูกต้องทั้งโหมดมืดและโหมดสว่าง) */
+    .status-pill-waiting { color: #fde68a; font-weight: 600; }
+    .status-pill-active { color: #6ee7b7; font-weight: 600; }
+    .status-pill-done { color: #94a3b8; font-weight: 600; }
+    .status-pill-closed { color: #fda4af; font-weight: 600; }
+    .status-pill-info { color: #bae6fd; font-weight: 600; }
+    .stage-slot-title.is-winner-text { color: #fde68a; }
+
+    /* === 7. LIGHT MODE THEME (สว่าง อ่านง่ายในร้านอาหาร/ขึ้นจอทีวี) === */
+    body.light-mode {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #ffffff 0%, #e2e8f0 88%);
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --border: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #d97706;
+      --brand-hover: #b45309;
+      --brand-ink: #ffffff;
+      --brand-soft: rgba(217, 119, 6, 0.14);
+      --shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.1);
+    }
+    body.light-mode .top-toolbar { background: rgba(255, 255, 255, 0.94); }
+    body.light-mode .toolbar-btn,
+    body.light-mode .toolbar-static-pill { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .toolbar-btn:hover { background: #e2e8f0; border-color: var(--brand); }
+    body.light-mode .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.16); color: #065f46; border-color: #10b981; }
+    body.light-mode .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.18); color: #92400e; border-color: #f59e0b; }
+    body.light-mode .hero-countdown { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
+    body.light-mode .announcement-banner { background: rgba(245, 158, 11, 0.15); color: #92400e; border-color: rgba(217, 119, 6, 0.4); }
+    body.light-mode .grand-countdown-title { color: #0f172a; }
+    body.light-mode .timer-circle-card { background: #ffffff; border-color: #cbd5e1; }
+    body.light-mode .action-card.active { background: rgba(245, 158, 11, 0.16); border-color: var(--brand); }
+    body.light-mode .action-icon-wrap { background: #f1f5f9; }
+    body.light-mode .input,
+    body.light-mode .select,
+    body.light-mode .textarea { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .btn-secondary { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    body.light-mode .btn-ghost-danger { color: #be123c; border-color: rgba(225, 29, 72, 0.4); }
+    body.light-mode .gatekeeper-panel { background: #ffffff !important; }
+    body.light-mode .single-player-banner { background: linear-gradient(90deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1)); color: #0f172a; }
+    body.light-mode .guest-avatar-card,
+    body.light-mode .wits-host-box,
+    body.light-mode .slot-stage-inner,
+    body.light-mode .gift-reveal-box,
+    body.light-mode .item-row,
+    body.light-mode .kahoot-q-item,
+    body.light-mode .kahoot-lb-row,
+    body.light-mode .wits-status-pill,
+    body.light-mode .prize-tag-chip { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .stage-slot-title { color: #0f172a; }
+    body.light-mode .wits-question-banner { background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(236, 72, 153, 0.1)); color: #0f172a; }
+    body.light-mode .wits-question-banner h3,
+    body.light-mode .wits-question-banner p,
+    body.light-mode .wits-question-banner > div:not(.game-timer-circle):not(.slot-prize-badge) { color: #0f172a; }
+    body.light-mode .wits-question-banner .game-timer-circle { color: #b45309; border-color: var(--brand); }
+    body.light-mode .wits-question-banner .game-timer-circle.urgent { color: #be123c; border-color: var(--danger); }
+    body.light-mode .slot-prize-badge { color: #92400e; background: rgba(217, 119, 6, 0.14); }
+    body.light-mode .logo-sub,
+    body.light-mode .action-badge,
+    body.light-mode .item-meta { color: #b45309; }
+    body.light-mode .guest-badge { color: #92400e; background: rgba(245, 158, 11, 0.16); }
+    body.light-mode .guest-avatar-card.is-me { border-color: var(--brand); background: rgba(245, 158, 11, 0.12); }
+    body.light-mode .slot-stage-inner.rolling { border-color: var(--brand); }
+    body.light-mode .slot-stage-inner.winner { border-color: var(--success); }
+    body.light-mode .kahoot-q-item.is-active { border-color: var(--brand); background: rgba(245, 158, 11, 0.16); }
+    body.light-mode .kahoot-lb-row.is-top1 { border-color: var(--brand); background: rgba(245, 158, 11, 0.16); }
+    body.light-mode .wits-status-pill.is-win { border-color: var(--brand); background: rgba(245, 158, 11, 0.18); color: #92400e; }
+    body.light-mode .kahoot-choice-btn.is-selected { border-color: #0f172a; box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.35); }
+    body.light-mode .mini-phone { background: #ffffff; border-color: #94a3b8; color: #0f172a; }
+    body.light-mode .mini-phone.phone-winner { border-color: var(--brand); background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.14) 70%, #ffffff 100%); }
+    body.light-mode .mini-phone [style*="border-bottom"] { border-bottom-color: #cbd5e1 !important; }
+    body.light-mode .phone-num-input { background: #f8fafc; color: #b45309; border-color: #cbd5e1; }
+    body.light-mode .bingo-cell,
+    body.light-mode .unique-num-btn { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .bingo-cell.is-invalid-tap { border-color: var(--danger); background: rgba(244, 63, 94, 0.16); color: #be123c; }
+    body.light-mode .bingo-cell.is-marked { background: linear-gradient(135deg, #f59e0b, #ea580c); border-color: #d97706; }
+    body.light-mode .bingo-cell.is-bingo-line { background: linear-gradient(135deg, #10b981, #059669); border-color: #047857; }
+    body.light-mode .unique-num-btn.is-picked { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #1d4ed8; }
+    body.light-mode .bingo-ball-pill { background: #e2e8f0; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .bingo-ball-pill.is-latest { background: linear-gradient(135deg, #ec4899, #d97706); border-color: #b45309; }
+    body.light-mode .modal-card { background: #ffffff; color: #0f172a; }
+    body.light-mode .modal-card h2,
+    body.light-mode .modal-card h3 { color: #0f172a; }
+    body.light-mode #tb-identity-label { color: #b45309 !important; }
+    body.light-mode .wheel-exclude-chip { background: rgba(16, 185, 129, 0.14); color: #065f46; }
+    body.light-mode .wheel-exclude-chip.is-excluded { background: rgba(244, 63, 94, 0.14); color: #be123c; }
+    body.light-mode .wheel-exclude-chip.is-won { background: rgba(245, 158, 11, 0.18); color: #92400e; }
+
+    /* สีป้ายสถานะในโหมดสว่าง (ใช้คลาสแทน style.color ที่ถูกเบราว์เซอร์แปลงเป็น rgb) */
+    body.light-mode .status-pill-waiting { color: #b45309; }
+    body.light-mode .status-pill-active { color: #047857; }
+    body.light-mode .status-pill-done { color: #475569; }
+    body.light-mode .status-pill-closed { color: #be123c; }
+    body.light-mode .status-pill-info { color: #0369a1; }
+    body.light-mode .stage-slot-title.is-winner-text { color: #b45309; }
+
+    /* แก้ไขสีตัวอักษรและเส้นขอบ inline ที่เคยเป็นสีอ่อน/สีขาวในโหมดมืด ให้เข้มอ่านง่ายทุกจุดในโหมดสว่าง */
+    body.light-mode [style*="color: #fff"],
+    body.light-mode [style*="color:#fff"] { color: #0f172a !important; }
+    body.light-mode [style*="color: #fde68a"],
+    body.light-mode [style*="color:#fde68a"] { color: #b45309 !important; }
+    body.light-mode [style*="color: #a7f3d0"],
+    body.light-mode [style*="color:#a7f3d0"],
+    body.light-mode [style*="color: #6ee7b7"],
+    body.light-mode [style*="color:#6ee7b7"] { color: #047857 !important; }
+    body.light-mode [style*="color: #cbd5e1"],
+    body.light-mode [style*="color:#cbd5e1"],
+    body.light-mode [style*="color: #e2e8f0"],
+    body.light-mode [style*="color:#e2e8f0"] { color: #334155 !important; }
+    body.light-mode [style*="color: #94a3b8"],
+    body.light-mode [style*="color:#94a3b8"] { color: #475569 !important; }
+    body.light-mode [style*="color: #e9d5ff"],
+    body.light-mode [style*="color:#e9d5ff"] { color: #6d28d9 !important; }
+    body.light-mode [style*="color: #bae6fd"],
+    body.light-mode [style*="color:#bae6fd"],
+    body.light-mode [style*="color: #7dd3fc"],
+    body.light-mode [style*="color:#7dd3fc"] { color: #0369a1 !important; }
+    body.light-mode [style*="color: #fda4af"],
+    body.light-mode [style*="color:#fda4af"],
+    body.light-mode [style*="color: #fca5a5"],
+    body.light-mode [style*="color:#fca5a5"],
+    body.light-mode [style*="color: #fecdd3"],
+    body.light-mode [style*="color:#fecdd3"] { color: #be123c !important; }
+    body.light-mode [style*="color: #38bdf8"],
+    body.light-mode [style*="color:#38bdf8"] { color: #0284c7 !important; }
+    body.light-mode [style*="color:var(--brand)"],
+    body.light-mode [style*="color: var(--brand)"] { color: #b45309 !important; }
+    body.light-mode [style*="border-color:#60a5fa"],
+    body.light-mode [style*="border-color: #60a5fa"] { border-color: #2563eb !important; }
+    body.light-mode [style*="border-color:#a855f7"],
+    body.light-mode [style*="border-color: #a855f7"] { border-color: #7c3aed !important; }
+    body.light-mode [style*="border:1px dashed #a855f7"],
+    body.light-mode [style*="border: 1px dashed #a855f7"] { border-color: #7c3aed !important; }
+
+    /* แก้ไขกล่องพื้นหลังเข้ม inline ให้สว่างกลมกลืนในโหมดสว่าง */
+    body.light-mode [style*="background: #0b1222"],
+    body.light-mode [style*="background:#0b1222"],
+    body.light-mode [style*="background: #070b14"],
+    body.light-mode [style*="background:#070b14"],
+    body.light-mode [style*="background: #090e1a"],
+    body.light-mode [style*="background:#090e1a"],
+    body.light-mode [style*="background: rgba(15, 23, 42"] { background: #f8fafc !important; color: #0f172a !important; }
+
+    /* คงสีตัวอักษรขาวไว้เฉพาะปุ่มสีเข้ม/ปุ่มหลักที่ต้องการให้ตัวอักษรขาวเด่น */
+    body.light-mode .btn-primary,
+    body.light-mode .btn-draw,
+    body.light-mode .kahoot-choice-btn,
+    body.light-mode .bingo-cell.is-marked,
+    body.light-mode .bingo-cell.is-bingo-line,
+    body.light-mode .bingo-ball-pill.is-latest,
+    body.light-mode .unique-num-btn.is-picked,
+    body.light-mode #btn-confirm-modal-ok { color: #ffffff !important; }
+    body.light-mode #firebase-rules-code { background: #0f172a !important; color: #34d399 !important; }
   </style>
 </head>
-<body>
+<body class="light-mode">
   <canvas id="celebration-overlay-canvas"></canvas>
 
   <!-- 1. Winner Notification Modal -->
@@ -621,6 +784,7 @@
         </span>
         <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">🔄 รีเฟรช</button>
         <button id="tb-sound-toggle-btn" class="toolbar-btn green-status" type="button" title="เปิด/ปิดเสียงเตือนนับถอยหลังและเสียงเฉลย">🔊 เสียง</button>
+        <button id="tb-theme-toggle-btn" class="toolbar-btn orange-status" type="button" title="สลับโหมดสว่าง / โหมดมืด">🌙 มืด</button>
         <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
         <button id="tb-line-export-btn" class="toolbar-btn green-status admin-only-control" data-admin-scope="core" type="button" style="display: none;">📋 สรุปส่ง LINE</button>
         <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" data-admin-scope="super" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองปีใหม่เมื่อเวลานับถอยหลังสิ้นสุดลง (เฉพาะเครื่อง Super Host)">👁️ พรีวิวจบ Countdown</button>
@@ -718,28 +882,28 @@
           <div class="action-icon-wrap" style="color: #f59e0b;">🎡</div>
           <div class="action-info">
             <span class="action-badge">Lucky Draw</span>
-            <h3 class="action-title">วงล้อรางวัล</h3>
+            <h3 class="action-title"><span class="action-title-short">วงล้อ</span><span class="action-title-full">วงล้อรางวัล</span></h3>
           </div>
         </div>
         <div class="action-card" id="card-giftdraw" onclick="switchMainModule('giftdraw')">
           <div class="action-icon-wrap" style="color: #fb7185;">🎁</div>
           <div class="action-info">
             <span class="action-badge">ส่งต่อคิวออโต้</span>
-            <h3 class="action-title">แลกของขวัญ</h3>
+            <h3 class="action-title"><span class="action-title-short">ของขวัญ</span><span class="action-title-full">แลกของขวัญ</span></h3>
           </div>
         </div>
         <div class="action-card" id="card-costumevote" onclick="switchMainModule('costumevote')">
           <div class="action-icon-wrap" style="color: #f472b6;">👗</div>
           <div class="action-info">
             <span class="action-badge">I Love My Job</span>
-            <h3 class="action-title">โหวดเครื่องแต่งกาย</h3>
+            <h3 class="action-title"><span class="action-title-short">โหวดชุด</span><span class="action-title-full">โหวดเครื่องแต่งกาย</span></h3>
           </div>
         </div>
         <div class="action-card" id="card-witwager" onclick="switchMainModule('witwager')">
           <div class="action-icon-wrap" style="color: #34d399;">🔢</div>
           <div class="action-info">
             <span class="action-badge">แทงแม่นทายเนียน</span>
-            <h3 class="action-title">Wits and Wager</h3>
+            <h3 class="action-title"><span class="action-title-short">ทายเลข</span><span class="action-title-full">Wits and Wager</span></h3>
           </div>
         </div>
         <div class="action-card" id="card-kahoot" onclick="switchMainModule('kahoot')">
@@ -760,7 +924,7 @@
           <div class="action-icon-wrap" style="color: #38bdf8;">🎯</div>
           <div class="action-info">
             <span class="action-badge">ทายถูกคนเดียว</span>
-            <h3 class="action-title">Unique Number</h3>
+            <h3 class="action-title"><span class="action-title-short">Unique</span><span class="action-title-full">Unique Number</span></h3>
           </div>
         </div>
       </div>
@@ -913,14 +1077,14 @@
           <div class="panel-card view-section" style="display: none;" id="view-section-costumevote">
             <div class="panel-title-bar">
               <h2 class="panel-title">👗 โหวดชุดเครื่องแต่งกาย</h2>
-              <span class="meta-caption" id="costume-status-pill">🟢 เปิดโหวตอยู่ • เปลี่ยนใจได้ตลอด</span>
+              <span class="meta-caption status-pill-active" id="costume-status-pill">🟢 เปิดโหวตอยู่ • เปลี่ยนใจได้ตลอด</span>
             </div>
 
             <div class="wits-host-box admin-only-control" data-admin-scope="core">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                 <strong style="font-size: 13px; color: var(--brand);">👑 แผงควบคุมการโหวดชุด (Host)</strong>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                  <button type="button" class="btn btn-secondary" id="btn-costume-toggle-open" style="min-height: 32px; padding: 4px 10px; font-size: 11px; border-color: var(--danger); color: #fda4af;">🛑 ปิดโหวต &amp; สรุปผล</button>
+                  <button type="button" class="btn btn-secondary status-pill-closed" id="btn-costume-toggle-open" style="min-height: 32px; padding: 4px 10px; font-size: 11px; border-color: var(--danger);">🛑 ปิดโหวต &amp; สรุปผล</button>
                   <button type="button" class="btn btn-ghost-danger" id="btn-costume-reset-votes" style="min-height: 32px; padding: 4px 10px; font-size: 11px;">🔄 ล้างผลโหวต</button>
                 </div>
               </div>
@@ -1229,7 +1393,7 @@
           <div class="panel-card view-section" style="display: none;" id="view-section-bingo">
             <div class="panel-title-bar">
               <h2 class="panel-title">🎱 บิงโก 25 ตัวเลข (1–25)</h2>
-              <span class="meta-caption" id="bingo-status-pill">🟡 รอเริ่มเกม • สุ่มการ์ดได้จนกว่าจะเริ่ม</span>
+              <span class="meta-caption status-pill-waiting" id="bingo-status-pill">🟡 รอเริ่มเกม • สุ่มการ์ดได้จนกว่าจะเริ่ม</span>
             </div>
 
             <!-- Host Controls -->
@@ -1239,7 +1403,24 @@
                 <button type="button" class="btn btn-ghost-danger" id="btn-bingo-reset" style="min-height: 30px; padding: 4px 10px; font-size: 11px;">🔄 รีเซ็ตรอบบิงโก</button>
               </div>
 
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                <div>
+                  <label class="field-label" for="bingo-winmode-select">เงื่อนไขผู้ชนะรอบนี้</label>
+                  <select id="bingo-winmode-select" class="select">
+                    <option value="single" selected>🏆 ชนะคนเดียว (ได้ 1 คนหยุดออกเลขทันที)</option>
+                    <option value="multi">🏅 ชนะหลายคน (ออกเลขต่อจนครบจำนวน)</option>
+                  </select>
+                </div>
+                <div id="bingo-target-winners-wrap" style="display: none;">
+                  <label class="field-label" for="bingo-target-winners-select">จำนวนผู้ชนะที่ต้องการ</label>
+                  <select id="bingo-target-winners-select" class="select">
+                    <option value="2">2 คน</option>
+                    <option value="3" selected>3 คน</option>
+                    <option value="4">4 คน</option>
+                    <option value="5">5 คน</option>
+                    <option value="10">10 คน</option>
+                  </select>
+                </div>
                 <div>
                   <label class="field-label" for="bingo-mode-select">โหมดการออกเลข</label>
                   <select id="bingo-mode-select" class="select">
@@ -1286,7 +1467,7 @@
           <div class="panel-card view-section" style="display: none;" id="view-section-uniquenum">
             <div class="panel-title-bar">
               <h2 class="panel-title">🎯 Unique Number (ทายถูกคนเดียว)</h2>
-              <span class="meta-caption" id="unique-status-pill">🟡 รอเริ่มรอบ • เลือกเลขที่ไม่ซ้ำใคร</span>
+              <span class="meta-caption status-pill-waiting" id="unique-status-pill">🟡 รอเริ่มรอบ • เลือกเลขที่ไม่ซ้ำใคร</span>
             </div>
 
             <!-- Host Controls -->
@@ -1560,11 +1741,16 @@
           ],
           submissions: {},
           winnerIds: [],
-          rankedEntries: []
+          rankedEntries: [],
+          revealedSubmissions: null
         },
+        processedBingoClaimIds: [],
+        circularClaimedSteps: {},
         bingoGame: {
           roundId: '',
           phase: 'setup', // 'setup' | 'playing' | 'finished'
+          winMode: 'single', // 'single' | 'multi'
+          targetWinners: 3,
           mode: 'manual', // 'manual' | 'auto'
           intervalSec: 5,
           autoPaused: false,
@@ -1586,7 +1772,8 @@
           picks: {}, // { guestId: { num, roundId, pickedAt } }
           winnerId: '',
           winnerName: '',
-          winningNumber: null
+          winningNumber: null,
+          finalBreakdown: null
         }
       };
 
@@ -1616,6 +1803,14 @@
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
+      const STATUS_TONE_CLASSES = ['status-pill-waiting', 'status-pill-active', 'status-pill-done', 'status-pill-closed', 'status-pill-info'];
+      function setStatusTone(el, toneClass) {
+        if (!el) return;
+        el.style.color = '';
+        STATUS_TONE_CLASSES.forEach(cls => el.classList.remove(cls));
+        if (toneClass) el.classList.add(toneClass);
+      }
+
       function parseCleanNumber(rawStr) {
         const cleaned = String(rawStr == null ? '' : rawStr).replace(/[,\s]/g, '').trim();
         if (!cleaned) return NaN;
@@ -1641,11 +1836,21 @@
         state.luckyDrawExclusions = state.luckyDrawExclusions.filter(id => id !== guestId);
         state.wheelManualExclusions = state.wheelManualExclusions.filter(id => id !== guestId);
         state.giftExchangeExclusions = state.giftExchangeExclusions.filter(id => id !== guestId);
+        const removedVoterIds = [];
         if (state.costumeVote && state.costumeVote.votes) {
           delete state.costumeVote.votes[guestId];
           Object.keys(state.costumeVote.votes).forEach(voterId => {
             if (state.costumeVote.votes[voterId] === guestId) {
               delete state.costumeVote.votes[voterId];
+              removedVoterIds.push(voterId);
+            }
+          });
+        }
+        if (state.circularClaimedSteps && typeof state.circularClaimedSteps === 'object') {
+          Object.keys(state.circularClaimedSteps).forEach(k => {
+            const st = state.circularClaimedSteps[k];
+            if (st && (st.giverId === guestId || st.receiverId === guestId)) {
+              delete state.circularClaimedSteps[k];
             }
           });
         }
@@ -1669,6 +1874,9 @@
           fbWriteSubpath(`witsSubmissions/${encodeURIComponent(guestId)}`, null, 'DELETE');
           fbWriteSubpath(`bingoClaims/${encodeURIComponent(guestId)}`, null, 'DELETE');
           fbWriteSubpath(`costumeVotes/${encodeURIComponent(guestId)}`, null, 'DELETE');
+          removedVoterIds.forEach(vid => {
+            fbWriteSubpath(`costumeVotes/${encodeURIComponent(vid)}`, null, 'DELETE');
+          });
           fbWriteSubpath(`uniquePicks/${encodeURIComponent(guestId)}`, null, 'DELETE');
           if (loopWasReset || isAnyAdmin()) fbPushCoreState('guest_purged');
         }
@@ -2214,6 +2422,33 @@
         syncAdminCore('admin_pw_changed');
       });
 
+      // Theme Toggle Button (Light / Dark Mode with localStorage persistence)
+      const THEME_STORAGE_KEY = 'happynewyear_theme_mode_v2';
+      const OLD_THEME_STORAGE_KEY = 'happynewyear_theme_mode_v1';
+      const themeBtn = document.getElementById('tb-theme-toggle-btn');
+      function applyThemeMode(isLight) {
+        document.body.classList.toggle('light-mode', isLight);
+        if (themeBtn) {
+          themeBtn.textContent = isLight ? '🌙 มืด' : '☀️ สว่าง';
+          themeBtn.classList.toggle('orange-status', isLight);
+        }
+      }
+      try {
+        localStorage.removeItem(OLD_THEME_STORAGE_KEY);
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        applyThemeMode(savedTheme !== 'dark');
+      } catch (e) {
+        applyThemeMode(true);
+      }
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextIsLight = !document.body.classList.contains('light-mode');
+          applyThemeMode(nextIsLight);
+          try { localStorage.setItem(THEME_STORAGE_KEY, nextIsLight ? 'light' : 'dark'); } catch (e) {}
+          triggerHapticVibration(25);
+        });
+      }
+
       // Sound Toggle Button (Web Audio API)
       const soundBtn = document.getElementById('tb-sound-toggle-btn');
       if (soundBtn) {
@@ -2472,7 +2707,7 @@
         if (state.guests.length === 0) {
           grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">💡 ยังไม่มีรายชื่อผู้เข้าร่วมออนไลน์ในขณะนี้</div>';
         } else {
-          const icons = ['🙋', '🧑‍💻', '👩‍💼', '🦸', '😎', '🎉', '🤠', '🪄'];
+          const icons = ['😎', '😄', '🎉', '🌟', '🔥', '🎈', '🐱', '🐶'];
           state.guests.forEach((g, idx) => {
             const card = document.createElement('div');
             card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
@@ -2648,8 +2883,16 @@
         syncAdminCore('wheel_restored');
       });
 
+      function getWheelRenderPool() {
+        const ws = state.wheelStage;
+        if (ws && (ws.status === 'spinning' || ws.status === 'winner') && Array.isArray(ws.poolSnapshot) && ws.poolSnapshot.length > 0) {
+          return ws.poolSnapshot;
+        }
+        return getActiveWheelPool();
+      }
+
       function drawLuckyWheel() {
-        const pool = getActiveWheelPool();
+        const pool = getWheelRenderPool();
         const N = pool.length;
         const cx = wheelCanvas.width / 2, cy = wheelCanvas.height / 2, r = cx - 12;
         document.getElementById('wheel-pool-counter-badge').textContent = `ในวงล้อ: ${N} / ${state.guests.length} คน`;
@@ -2696,18 +2939,55 @@
           if (typeof ws.finalAngle === 'number') wheelAngle = ws.finalAngle;
           wrap.classList.remove('rolling');
           wrap.classList.add('winner');
-          txt.style.color = '#fde68a';
+          txt.style.color = '';
+          txt.classList.add('is-winner-text');
           txt.textContent = `🎊 ${ws.winnerName} 🎊`;
           hint.innerHTML = `ยินดีด้วย! ได้รับรางวัล <strong style="color:var(--brand);">${escapeHtml(ws.prizeName || 'รางวัลผู้โชคดีประจำปีใหม่')}</strong>`;
         } else if (ws.status !== 'spinning') {
           wrap.classList.remove('rolling', 'winner');
+          txt.classList.remove('is-winner-text');
           txt.style.color = 'var(--brand)';
           txt.textContent = 'รอผู้จัดงาน (Host) กดหมุนวงล้อ';
           hint.textContent = 'เมื่อหมุนได้ผู้ชนะ ป๊อปอัพจะเด้งแจ้งเตือนบนหน้าจอมือถือของผู้โชคดีทันที!';
         }
       }
 
+      let wheelFallbackTimer = null;
+      function clearWheelFallbackTimer() {
+        if (wheelFallbackTimer) { clearTimeout(wheelFallbackTimer); wheelFallbackTimer = null; }
+      }
+
+      function finalizeWheelSpinWinner(wsSnapshot) {
+        clearWheelFallbackTimer();
+        wheelIsSpinning = false;
+        mainStageDrawBtn.disabled = false;
+        if (typeof wsSnapshot.finalAngle === 'number') wheelAngle = wsSnapshot.finalAngle;
+        if (canManageCore() && state.wheelStage && state.wheelStage.spinId === wsSnapshot.spinId && state.wheelStage.status === 'spinning') {
+          state.wheelStage.status = 'winner';
+          state.winners.unshift({
+            name: wsSnapshot.winnerName,
+            prize: wsSnapshot.prizeName,
+            timestamp: new Date().toLocaleTimeString('th-TH')
+          });
+          if (document.getElementById('chk-remove-after-win').checked && wsSnapshot.winnerId && !state.luckyDrawExclusions.includes(wsSnapshot.winnerId)) {
+            state.luckyDrawExclusions.push(wsSnapshot.winnerId);
+          }
+          const prizeIdx = state.prizes.indexOf(wsSnapshot.prizeName);
+          if (prizeIdx !== -1) {
+            state.prizes.splice(prizeIdx, 1);
+            state.selectedPrize = state.prizes[0] || '';
+          }
+          triggerWinnerNotification(wsSnapshot.winnerId, wsSnapshot.winnerName, wsSnapshot.prizeName, 'วงล้อจับรางวัล Lucky Draw');
+          renderAll();
+          syncAdminCore('wheel_winner');
+        } else {
+          syncWheelStageUI();
+          drawLuckyWheel();
+        }
+      }
+
       function runSyncedWheelAnimation(wsSnapshot) {
+        clearWheelFallbackTimer();
         wheelIsSpinning = true;
         mainStageDrawBtn.disabled = true;
         const wrap = document.getElementById('stage-slot-wrapper');
@@ -2715,6 +2995,7 @@
         const hint = document.getElementById('stage-slot-hint');
         wrap.classList.remove('winner');
         wrap.classList.add('rolling');
+        txt.classList.remove('is-winner-text');
         txt.style.color = 'var(--brand)';
         txt.textContent = '🎡 วงล้อกำลังหมุน...';
         hint.textContent = `กำลังสุ่มผู้โชคดีรับรางวัล: ${wsSnapshot.prizeName || 'รางวัลผู้โชคดีประจำปีใหม่'}`;
@@ -2735,36 +3016,15 @@
           if (t < 1) {
             requestAnimationFrame(stepFrame);
           } else {
-            wheelIsSpinning = false;
-            wheelAngle = targetAngle;
-            mainStageDrawBtn.disabled = false;
-
-            if (canManageCore() && state.wheelStage.spinId === wsSnapshot.spinId && state.wheelStage.status === 'spinning') {
-              state.wheelStage.status = 'winner';
-              state.winners.unshift({
-                name: wsSnapshot.winnerName,
-                prize: wsSnapshot.prizeName,
-                timestamp: new Date().toLocaleTimeString('th-TH')
-              });
-              if (document.getElementById('chk-remove-after-win').checked && wsSnapshot.winnerId && !state.luckyDrawExclusions.includes(wsSnapshot.winnerId)) {
-                state.luckyDrawExclusions.push(wsSnapshot.winnerId);
-              }
-              // ตัดของรางวัลที่เพิ่งแจกแล้วออกจากรายการรอแจกอัตโนมัติ
-              const prizeIdx = state.prizes.indexOf(wsSnapshot.prizeName);
-              if (prizeIdx !== -1) {
-                state.prizes.splice(prizeIdx, 1);
-                state.selectedPrize = state.prizes[0] || '';
-              }
-              triggerWinnerNotification(wsSnapshot.winnerId, wsSnapshot.winnerName, wsSnapshot.prizeName, 'วงล้อจับรางวัล Lucky Draw');
-              renderAll();
-              syncAdminCore('wheel_winner');
-            } else {
-              syncWheelStageUI();
-              drawLuckyWheel();
-            }
+            finalizeWheelSpinWinner(wsSnapshot);
           }
         }
         requestAnimationFrame(stepFrame);
+        wheelFallbackTimer = setTimeout(() => {
+          if (wheelIsSpinning && state.wheelStage && state.wheelStage.spinId === wsSnapshot.spinId && state.wheelStage.status === 'spinning') {
+            finalizeWheelSpinWinner(wsSnapshot);
+          }
+        }, duration + 400);
       }
 
       mainStageDrawBtn.addEventListener('click', () => {
@@ -2787,7 +3047,8 @@
           finalAngle,
           winnerId: winner.id,
           winnerName: winner.name,
-          prizeName: prize
+          prizeName: prize,
+          poolSnapshot: pool.map(p => ({ id: p.id, name: p.name }))
         };
         renderPrizes();
         syncAdminCore('wheel_spin_start');
@@ -2929,7 +3190,10 @@
         state.circularLoopPath = pool;
         state.circularCurrentIdx = 0;
         state.circularDrawnList = [];
+        state.circularClaimedSteps = {};
         state.circularHasStarted = true;
+        fbMirror.circularSteps = {};
+        fbWriteSubpath('circularSteps', null, 'DELETE');
         updateCircularLoopUI();
         checkMyGiftQueueTurnPopup();
         syncAdminCore('gift_loop_started');
@@ -2989,7 +3253,7 @@
         document.getElementById('loop-step-info').textContent = `คิวคนที่ ${idx + 1} จาก ${path.length} คน`;
 
         banner.style.background = isMyTurn ? 'rgba(16,185,129,0.16)' : 'rgba(56,189,248,0.1)';
-        banner.style.color = isMyTurn ? '#a7f3d0' : '#bae6fd';
+        setStatusTone(banner, isMyTurn ? 'status-pill-active' : 'status-pill-info');
         banner.innerHTML = isMyTurn
           ? `🔓 <strong>ถึงคิวมือถือของคุณ (${escapeHtml(giver.name)}) แล้ว!</strong> กดปุ่มด้านล่างเพื่อสุ่มรับของขวัญได้เลย`
           : `⏳ <strong>รอมือถือของ ${escapeHtml(giver.name)} กดสุ่ม...</strong>`;
@@ -3001,24 +3265,91 @@
         emgBtn.textContent = `⏭️ Host กดสุ่มแทนคิวที่ค้าง (${giver.name}) (กรณีฉุกเฉิน)`;
       }
 
-      // กดคลิกเดียว: สุ่มของขวัญ + เด้งป๊อปอัพรางวัลให้คนกด + เลื่อนคิวปลดล็อกให้คนถัดไปทันที!
+      function hostProcessIncomingGiftSteps() {
+        if (!canManageCore()) return false;
+        if (!state.circularHasStarted || isCircularLoopCompleted()) return false;
+        const loopId = state.circularLoopId || 'loop';
+        const stepsMap = fbMirror.circularSteps && typeof fbMirror.circularSteps === 'object' ? fbMirror.circularSteps : {};
+        if (!state.circularClaimedSteps || typeof state.circularClaimedSteps !== 'object') {
+          state.circularClaimedSteps = {};
+        }
+
+        let advanced = false;
+        while (state.circularCurrentIdx < state.circularLoopPath.length) {
+          const curIdx = state.circularCurrentIdx;
+          const expectedGiver = state.circularLoopPath[curIdx];
+          if (!expectedGiver) break;
+          const stepKey = `${loopId}_${curIdx}`;
+          const remoteStep = stepsMap[stepKey];
+          const localStep = state.circularClaimedSteps[stepKey];
+          const chosen = (remoteStep && remoteStep.giverId === expectedGiver.id)
+            ? remoteStep
+            : ((localStep && localStep.giverId === expectedGiver.id) ? localStep : null);
+          if (!chosen) break;
+
+          const receiver = state.circularLoopPath[(curIdx + 1) % state.circularLoopPath.length];
+          const recName = chosen.receiverName || (receiver ? receiver.name : '');
+          state.circularDrawnList.push({ giver: expectedGiver.name, receiver: recName });
+          state.circularClaimedSteps[stepKey] = { giverId: expectedGiver.id, receiverName: recName, doneAt: chosen.doneAt || Date.now() };
+          state.circularCurrentIdx++;
+          triggerWinnerNotification(expectedGiver.id, expectedGiver.name, `ของขวัญของ ${recName}`, 'จับสลากแลกของขวัญปีใหม่');
+          advanced = true;
+        }
+
+        if (advanced) {
+          updateCircularLoopUI();
+          syncAdminCore('gift_loop_host_advanced');
+        }
+        return advanced;
+      }
+
+      // กดคลิกเดียว: ผู้เล่นเขียนเฉพาะ step ของคิวตัวเอง และรับป๊อปอัพทันที; Host เป็นผู้ยืนยันเลื่อนคิวลง core ป้องกันการเขียนทับ core
       function execOneClickLoopDraw() {
         const path = state.circularLoopPath;
         const idx = state.circularCurrentIdx;
         if (!state.circularHasStarted || idx >= path.length) return;
         const giver = path[idx];
         const receiver = path[(idx + 1) % path.length];
+        const loopId = state.circularLoopId || 'loop';
+        const stepKey = `${loopId}_${idx}`;
 
-        const turnKey = `${state.circularLoopId || 'loop'}_${idx}_${giver.id}`;
+        const turnKey = `${loopId}_${idx}_${giver.id}`;
         addSeenIds(SEEN_QUEUE_KEY, [turnKey]);
 
-        state.circularDrawnList.push({ giver: giver.name, receiver: receiver.name });
-        state.circularCurrentIdx++; // เลื่อนคิวไปปลดล็อกให้คนถัดไปทันทีในคลิกเดียว!
+        const stepPayload = {
+          loopId,
+          stepIdx: idx,
+          giverId: giver.id,
+          giverName: giver.name,
+          receiverId: receiver.id,
+          receiverName: receiver.name,
+          doneAt: Date.now()
+        };
 
-        updateCircularLoopUI();
-        triggerWinnerNotification(giver.id, giver.name, `ของขวัญของ ${receiver.name}`, 'จับสลากแลกของขวัญปีใหม่');
-        checkMyGiftQueueTurnPopup();
-        syncAdminCore('gift_loop_oneclick_step');
+        if (!state.circularClaimedSteps || typeof state.circularClaimedSteps !== 'object') {
+          state.circularClaimedSteps = {};
+        }
+        state.circularClaimedSteps[stepKey] = stepPayload;
+
+        if (canManageCore()) {
+          hostProcessIncomingGiftSteps();
+          checkMyGiftQueueTurnPopup();
+        } else {
+          state.circularDrawnList.push({ giver: giver.name, receiver: receiver.name });
+          state.circularCurrentIdx++;
+          updateCircularLoopUI();
+          showWinnerModalWithItems([{
+            id: 'pa_local_' + loopId + '_' + idx,
+            targetGuestIds: [giver.id],
+            guestName: giver.name,
+            prizeName: `ของขวัญของ ${receiver.name}`,
+            source: 'จับสลากแลกของขวัญปีใหม่',
+            timestamp: new Date().toLocaleTimeString('th-TH')
+          }], true, giver.name);
+          checkMyGiftQueueTurnPopup();
+          fbWriteSubpath(`circularSteps/${encodeURIComponent(stepKey)}`, stepPayload, 'PUT');
+          broadcastLocalOnly('gift_loop_player_step');
+        }
       }
 
       document.getElementById('btn-loop-draw-gift').addEventListener('click', () => {
@@ -3244,11 +3575,27 @@
         syncAdminCore('bingo_number_drawn');
       }
 
+      document.getElementById('bingo-winmode-select')?.addEventListener('change', (e) => {
+        if (!canManageCore() || state.bingoGame.phase === 'playing') return;
+        state.bingoGame.winMode = e.target.value === 'multi' ? 'multi' : 'single';
+        renderBingoGame();
+        syncAdminCore('bingo_winmode_changed');
+      });
+
+      document.getElementById('bingo-target-winners-select')?.addEventListener('change', (e) => {
+        if (!canManageCore() || state.bingoGame.phase === 'playing') return;
+        state.bingoGame.targetWinners = Math.max(2, Math.min(20, Number(e.target.value) || 3));
+        renderBingoGame();
+        syncAdminCore('bingo_target_winners_changed');
+      });
+
       document.getElementById('btn-bingo-start')?.addEventListener('click', () => {
         if (!canManageCore()) return;
         const bg = state.bingoGame;
         bg.roundId = 'bg_' + Date.now();
         bg.phase = 'playing';
+        bg.winMode = document.getElementById('bingo-winmode-select')?.value === 'multi' ? 'multi' : 'single';
+        bg.targetWinners = Math.max(2, Math.min(20, Number(document.getElementById('bingo-target-winners-select')?.value) || 3));
         bg.mode = document.getElementById('bingo-mode-select')?.value || 'manual';
         bg.intervalSec = Math.max(5, Math.min(10, Number(document.getElementById('bingo-interval-select')?.value) || 5));
         bg.prize = document.getElementById('bingo-prize-input')?.value.trim() || 'รางวัลบิงโก 25 ตัวเลข';
@@ -3257,12 +3604,13 @@
         bg.autoPaused = false;
         bg.calledNumbers = [];
         bg.claims = [];
+        state.processedBingoClaimIds = [];
         fbMirror.bingoClaims = {};
         fbWriteSubpath('bingoClaims', null, 'DELETE');
         triggerHapticVibration(50);
         // ออกเลขตัวแรกทันทีตอนเริ่มเกมเพื่อล็อกการ์ดทุกคน
         drawNextBingoNumber();
-        if (bg.mode === 'auto') ensureBingoAutoLoop();
+        if (bg.mode === 'auto' && state.bingoGame.phase === 'playing') ensureBingoAutoLoop();
       });
 
       document.getElementById('btn-bingo-draw-next')?.addEventListener('click', () => {
@@ -3336,12 +3684,75 @@
           state.bingoGame.autoPaused = false;
           state.bingoGame.calledNumbers = [];
           state.bingoGame.claims = [];
+          state.processedBingoClaimIds = [];
           fbMirror.bingoClaims = {};
           fbWriteSubpath('bingoClaims', null, 'DELETE');
           renderBingoGame();
           syncAdminCore('bingo_reset');
         });
       });
+
+      function hostProcessIncomingBingoClaims() {
+        if (!canManageCore()) return false;
+        const bg = state.bingoGame;
+        if (!bg || !bg.roundId) return false;
+        const isSingleMode = (bg.winMode || 'single') === 'single';
+        const maxWinners = isSingleMode ? 1 : Math.max(2, Math.min(20, Number(bg.targetWinners) || 3));
+
+        const allClaims = (Array.isArray(bg.claims) ? bg.claims : [])
+          .filter(c => c && c.id && (!c.roundId || c.roundId === bg.roundId))
+          .sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0));
+
+        if (!allClaims.length) return false;
+
+        if (!Array.isArray(state.processedBingoClaimIds)) state.processedBingoClaimIds = [];
+        const processedSet = new Set(state.processedBingoClaimIds);
+
+        let changed = false;
+        const acceptedClaims = allClaims.slice(0, maxWinners);
+        const rejectedClaims = allClaims.slice(maxWinners);
+        bg.claims = acceptedClaims;
+
+        // ลบคำขอที่เกินโควตาออกจาก Firebase และ mirror เพื่อไม่ให้ค้างแสดงบนหน้าผู้เล่นหรือสรุป LINE
+        rejectedClaims.forEach(rc => {
+          if (fbMirror.bingoClaims && fbMirror.bingoClaims[rc.id]) {
+            delete fbMirror.bingoClaims[rc.id];
+            changed = true;
+          }
+          fbWriteSubpath(`bingoClaims/${encodeURIComponent(rc.id)}`, null, 'DELETE');
+        });
+
+        acceptedClaims.forEach((c, idx) => {
+          const key = `${bg.roundId}_${c.id}`;
+          if (!processedSet.has(key)) {
+            processedSet.add(key);
+            const rankNum = idx + 1;
+            const prizeText = isSingleMode
+              ? `${bg.prize || 'รางวัลบิงโก 25 ตัวเลข'} (ผู้ชนะคนเดียว • ${c.pattern || 'บิงโก'})`
+              : `${bg.prize || 'รางวัลบิงโก 25 ตัวเลข'} (บิงโกอันดับ #${rankNum}/${maxWinners} • ${c.pattern || 'บิงโก'})`;
+            state.winners.unshift({
+              name: c.name,
+              prize: prizeText,
+              timestamp: new Date().toLocaleTimeString('th-TH')
+            });
+            triggerWinnerNotification(c.id, c.name, prizeText, `บิงโก 25 ตัวเลข (อันดับ #${rankNum})`);
+            changed = true;
+          }
+        });
+
+        state.processedBingoClaimIds = Array.from(processedSet);
+
+        if (acceptedClaims.length >= maxWinners && bg.phase === 'playing') {
+          bg.phase = 'finished';
+          clearBingoAutoTimer();
+          changed = true;
+        }
+
+        if (changed) {
+          syncAdminCore('bingo_host_confirmed');
+        }
+        return changed;
+      }
 
       window.claimMyBingo = function() {
         const bg = state.bingoGame;
@@ -3359,31 +3770,23 @@
 
         const claimObj = {
           id: gid,
+          roundId: bg.roundId || '',
           name: me.name,
           claimedAt: Date.now(),
           callCount: (bg.calledNumbers || []).length,
           pattern: res.patternName
         };
         bg.claims.push(claimObj);
-        bg.claims.sort((a, b) => a.claimedAt - b.claimedAt);
-        const rankNum = bg.claims.findIndex(c => c.id === gid) + 1;
+        bg.claims.sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0));
 
-        const prizeText = `${bg.prize || 'รางวัลบิงโก 25 ตัวเลข'} (บิงโกอันดับ #${rankNum} • ${res.patternName})`;
-        state.winners.unshift({
-          name: me.name,
-          prize: prizeText,
-          timestamp: new Date().toLocaleTimeString('th-TH')
-        });
-        triggerWinnerNotification(gid, me.name, prizeText, `บิงโก 25 ตัวเลข (อันดับ #${rankNum})`);
         playRevealChimeSound();
         triggerGrandConfetti();
         triggerHapticVibration([150, 70, 200]);
 
-        renderWinners();
         renderBingoGame();
-        // เขียนลง Firebase sub-path และ core เพื่อให้ Host เห็นลำดับการกด BINGO แบบเรียลไทม์
+        // เขียนเฉพาะ sub-path ของผู้เล่นคนนี้เท่านั้น (ไม่เขียนทับก้อน core ป้องกัน Race Condition)
         fbWriteSubpath(`bingoClaims/${encodeURIComponent(gid)}`, claimObj, 'PUT');
-        syncAdminCore('bingo_claimed');
+        broadcastLocalOnly('bingo_claimed');
       };
 
       function renderBingoGame() {
@@ -3400,17 +3803,20 @@
         if (statusPill) {
           if (bg.phase === 'setup') {
             statusPill.textContent = '🟡 รอเริ่มเกม • สุ่มการ์ดได้จนกว่าจะเริ่ม';
-            statusPill.style.color = '#fde68a';
+            setStatusTone(statusPill, 'status-pill-waiting');
           } else if (bg.phase === 'playing') {
             statusPill.textContent = `🟢 กำลังเล่น • ล็อกการ์ดแล้ว (ออกแล้ว ${called.length}/25 เลข)`;
-            statusPill.style.color = '#6ee7b7';
+            setStatusTone(statusPill, 'status-pill-active');
           } else {
             statusPill.textContent = '🏁 จบรอบบิงโกแล้ว';
-            statusPill.style.color = '#94a3b8';
+            setStatusTone(statusPill, 'status-pill-done');
           }
         }
 
         if (isAdmin) {
+          const selWinMode = document.getElementById('bingo-winmode-select');
+          const targetWinWrap = document.getElementById('bingo-target-winners-wrap');
+          const selTargetWin = document.getElementById('bingo-target-winners-select');
           const selMode = document.getElementById('bingo-mode-select');
           const intWrap = document.getElementById('bingo-interval-wrap');
           const selInt = document.getElementById('bingo-interval-select');
@@ -3420,6 +3826,18 @@
           const btnStart = document.getElementById('btn-bingo-start');
           const btnNext = document.getElementById('btn-bingo-draw-next');
           const btnAuto = document.getElementById('btn-bingo-toggle-auto');
+
+          const curWinMode = bg.winMode || 'single';
+          const curTargetWin = Math.max(2, Math.min(20, Number(bg.targetWinners) || 3));
+          if (selWinMode) {
+            if (document.activeElement !== selWinMode) selWinMode.value = curWinMode;
+            selWinMode.disabled = bg.phase === 'playing';
+          }
+          if (targetWinWrap) targetWinWrap.style.display = curWinMode === 'multi' ? '' : 'none';
+          if (selTargetWin) {
+            if (document.activeElement !== selTargetWin) selTargetWin.value = String(curTargetWin);
+            selTargetWin.disabled = bg.phase === 'playing';
+          }
 
           const curMode = bg.mode || 'manual';
           if (selMode && document.activeElement !== selMode) selMode.value = curMode;
@@ -3459,9 +3877,15 @@
             </div>`
           : `<div class="empty-state" style="margin-top:12px;padding:12px;">${bg.phase === 'setup' ? 'รอ Host กดเริ่มเกม (ระหว่างนี้ผู้เล่นสุ่มจัดเรียงการ์ด 1–25 ได้เต็มที่)' : '⏳ ยังไม่มีใครกด BINGO! (เมื่อใครครบ 5 ช่อง ปุ่ม BINGO! จะเด้งให้กดทันที)'}</div>`;
 
+        const isSingleMode = (bg.winMode || 'single') === 'single';
+        const targetWinCount = Math.max(2, Math.min(20, Number(bg.targetWinners) || 3));
+        const winModeBadgeText = isSingleMode
+          ? '🏆 ชนะคนเดียว (ได้ 1 คนหยุดทันที)'
+          : `🏅 ชนะหลายคน (ได้แล้ว ${claims.length}/${targetWinCount} คน)`;
+
         const latestBannerHtml = `
           <div class="wits-question-banner" style="margin-bottom:12px;">
-            <span class="slot-prize-badge" style="margin:0;">🎱 ออกเลขแล้ว ${called.length} / 25 ตัว${bg.phase === 'playing' && bg.mode === 'auto' && !bg.autoPaused ? ` • 🤖 Auto ทุก ${bg.intervalSec} วิ` : ''}</span>
+            <span class="slot-prize-badge" style="margin:0;">🎱 ออกเลขแล้ว ${called.length} / 25 ตัว • ${winModeBadgeText}${bg.phase === 'playing' && bg.mode === 'auto' && !bg.autoPaused ? ` • 🤖 Auto ทุก ${bg.intervalSec} วิ` : ''}</span>
             <div style="font-size:clamp(34px,8vw,48px);font-weight:800;color:#fde68a;line-height:1.15;margin:6px 0;">
               ${latestNum !== null ? `เลขที่ออก: ${latestNum}` : 'เตรียมการ์ด 1–25 ให้พร้อม!'}
             </div>
@@ -3620,6 +4044,7 @@
         ug.winnerId = '';
         ug.winnerName = '';
         ug.winningNumber = null;
+        ug.finalBreakdown = null;
 
         fbMirror.uniquePicks = {};
         fbWriteSubpath('uniquePicks', null, 'DELETE');
@@ -3657,7 +4082,12 @@
         if (!canManageCore() || state.uniqueGame.phase !== 'picking') return;
         clearUniqueTimer();
         const ug = state.uniqueGame;
-        const { winNum, winner } = evaluateUniquePicks(ug);
+        const evalData = evaluateUniquePicks(ug);
+        const { winNum, winner } = evalData;
+        const serializedByNum = {};
+        Object.keys(evalData.byNum || {}).forEach(k => {
+          serializedByNum[k] = (evalData.byNum[k] || []).map(p => ({ id: p.id, name: p.name, pickedAt: p.pickedAt }));
+        });
 
         ug.phase = 'revealed';
         ug.timeUp = true;
@@ -3665,6 +4095,7 @@
         ug.winningNumber = winNum;
         ug.winnerId = winner ? winner.id : '';
         ug.winnerName = winner ? winner.name : '';
+        ug.finalBreakdown = { rule: ug.rule, maxNum: ug.maxNum, byNum: serializedByNum, winNum };
 
         playRevealChimeSound();
         if (winner && winNum !== null) {
@@ -3743,6 +4174,7 @@
           state.uniqueGame.winnerId = '';
           state.uniqueGame.winnerName = '';
           state.uniqueGame.winningNumber = null;
+          state.uniqueGame.finalBreakdown = null;
           fbMirror.uniquePicks = {};
           fbWriteSubpath('uniquePicks', null, 'DELETE');
           renderUniqueGame();
@@ -3767,13 +4199,13 @@
         if (statusPill) {
           if (ug.phase === 'idle') {
             statusPill.textContent = '🟡 รอเริ่มรอบ • เลือกเลขที่ไม่ซ้ำใคร';
-            statusPill.style.color = '#fde68a';
+            setStatusTone(statusPill, 'status-pill-waiting');
           } else if (ug.phase === 'picking') {
             statusPill.textContent = `🟢 กำลังเลือกเลข 1–${ug.maxNum} • เหลือ ${ug.timeLeft} วิ`;
-            statusPill.style.color = '#6ee7b7';
+            setStatusTone(statusPill, 'status-pill-active');
           } else {
             statusPill.textContent = '🏁 เฉลยผลรอบนี้แล้ว';
-            statusPill.style.color = '#94a3b8';
+            setStatusTone(statusPill, 'status-pill-done');
           }
         }
 
@@ -3863,9 +4295,13 @@
           return;
         }
 
-        // Phase: 'revealed'
-        const { byNum, winNum, winner } = evaluateUniquePicks(ug);
-        const maxN = Number(ug.maxNum) || 15;
+        // Phase: 'revealed' (ใช้ผลที่แช่แข็งไว้ตอนเฉลย ไม่เปลี่ยนตามคำตอบที่ส่งช้าหลังปิดรอบ)
+        const frozen = (ug.finalBreakdown && typeof ug.finalBreakdown === 'object') ? ug.finalBreakdown : null;
+        const liveEval = frozen ? null : evaluateUniquePicks(ug);
+        const byNum = frozen ? (frozen.byNum || {}) : liveEval.byNum;
+        const winNum = frozen ? (frozen.winNum ?? ug.winningNumber ?? null) : liveEval.winNum;
+        const winner = ug.winnerName ? { id: ug.winnerId || '', name: ug.winnerName } : (liveEval ? liveEval.winner : null);
+        const maxN = Number(frozen?.maxNum || ug.maxNum) || 15;
         const myId = (!isAdmin && state.deviceRole && !isAnyAdmin() && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
 
         let breakdownRows = '';
@@ -4035,7 +4471,7 @@
 
         if (statusPill) {
           statusPill.textContent = cv.isOpen ? '🟢 เปิดโหวตอยู่ • เปลี่ยนใจได้ตลอด' : '🛑 ปิดโหวตแล้ว • สรุปเข้ารอบตัดสิน';
-          statusPill.style.color = cv.isOpen ? '#6ee7b7' : '#fda4af';
+          setStatusTone(statusPill, cv.isOpen ? 'status-pill-active' : 'status-pill-closed');
         }
 
         const isAdmin = canManageCore();
@@ -4050,7 +4486,7 @@
           if (toggleBtn) {
             toggleBtn.textContent = cv.isOpen ? '🛑 ปิดโหวต & สรุปผล' : '🟢 เปิดโหวตต่อ';
             toggleBtn.style.borderColor = cv.isOpen ? 'var(--danger)' : 'var(--success)';
-            toggleBtn.style.color = cv.isOpen ? '#fda4af' : '#a7f3d0';
+            setStatusTone(toggleBtn, cv.isOpen ? 'status-pill-closed' : 'status-pill-active');
           }
         }
 
@@ -4178,11 +4614,10 @@
           }
           const remMs = getLocalKahootRemainingMs(state.kahootGame);
           const remSec = Math.ceil(remMs / 1000);
-          state.kahootGame.timeLeft = remSec;
-
           if (state.kahootGame.timeLeft !== remSec && remSec > 0) {
             playCountdownTickSound(remSec <= 5);
           }
+          state.kahootGame.timeLeft = remSec;
           const tc = document.getElementById('kahoot-timer-circle');
           if (tc) {
             tc.textContent = String(remSec);
@@ -4918,11 +5353,10 @@
         witsTimerInterval = setInterval(() => {
           if (state.witsGame.phase !== 'asking') { clearInterval(witsTimerInterval); witsTimerInterval = null; return; }
           const rem = getLocalRoundRemainingSec(state.witsGame);
-          state.witsGame.timeLeft = rem;
-
           if (state.witsGame.timeLeft !== rem && rem > 0) {
             playCountdownTickSound(rem <= 5);
           }
+          state.witsGame.timeLeft = rem;
           const cEl = document.getElementById('wits-timer-circle');
           if (cEl) { cEl.textContent = String(rem); cEl.classList.toggle('urgent', rem <= 5); }
           const pSec = document.getElementById('wits-phone-live-sec');
@@ -5013,6 +5447,7 @@
         wg.submissions = {};
         wg.winnerIds = [];
         wg.rankedEntries = [];
+        wg.revealedSubmissions = null;
 
         fbMirror.witsSubmissions = {};
         fbWriteSubpath('witsSubmissions', null, 'DELETE');
@@ -5027,9 +5462,9 @@
       }
 
       function sortWitsEntriesByAccuracyAndSpeed(entries, target, rule) {
-        const under = rule === 'wits' ? entries.filter(e => e.guess <= target) : [];
-        const pool = under.length ? under : entries;
-        const isUnderMode = under.length > 0;
+        const isUnderMode = rule === 'wits';
+        const pool = isUnderMode ? entries.filter(e => e.guess <= target) : entries;
+        if (!pool.length) return [];
         return [...pool].sort((a, b) => {
           const accDiff = isUnderMode
             ? ((target - a.guess) - (target - b.guess))
@@ -5046,19 +5481,34 @@
         const wg = state.witsGame, target = wg.correctAnswer;
         const qObj = wg.questions[wg.currentIdx] || {};
         const qMode = wg.qMode || qObj.qMode || 'oneshot';
-        const qRankLimit = Math.max(1, Math.min(10, Number(qObj.rankLimit) || Number(wg.rankDisplayLimit) || 3));
+        const globalLimit = Number(document.getElementById('wits-rank-limit-select')?.value) || Number(wg.rankDisplayLimit) || 3;
+        const qRankLimit = Math.max(1, Math.min(10, Number(qObj.rankLimit) || globalLimit));
         wg.qMode = qMode;
         wg.oneShotRankEnabled = (qMode === 'oneshot' || qMode === 'practice');
         wg.rankDisplayLimit = qRankLimit;
 
+        const snapSubs = {};
+        state.guests.forEach(g => {
+          const v = getWitsSubValue(wg.submissions[g.id], wg.roundId);
+          if (Number.isFinite(v)) {
+            snapSubs[g.id] = {
+              val: v,
+              remMs: getWitsSubRemMs(wg.submissions[g.id]),
+              submittedAt: getWitsSubSubmittedAt(wg.submissions[g.id]),
+              roundId: wg.roundId
+            };
+          }
+        });
+        wg.revealedSubmissions = snapSubs;
+
         const entries = state.guests
-          .filter(g => Number.isFinite(getWitsSubValue(wg.submissions[g.id], wg.roundId)))
+          .filter(g => Number.isFinite(getWitsSubValue(snapSubs[g.id], wg.roundId)))
           .map(g => ({
             id: g.id,
             name: g.name,
-            guess: getWitsSubValue(wg.submissions[g.id], wg.roundId),
-            remMs: getWitsSubRemMs(wg.submissions[g.id]),
-            submittedAt: getWitsSubSubmittedAt(wg.submissions[g.id])
+            guess: getWitsSubValue(snapSubs[g.id], wg.roundId),
+            remMs: getWitsSubRemMs(snapSubs[g.id]),
+            submittedAt: getWitsSubSubmittedAt(snapSubs[g.id])
           }));
 
         const sorted = entries.length ? sortWitsEntriesByAccuracyAndSpeed(entries, target, wg.rule) : [];
@@ -5446,6 +5896,8 @@
           state.witsGame.timeUp = false;
           state.witsGame.submissions = {};
           state.witsGame.winnerIds = [];
+          state.witsGame.rankedEntries = [];
+          state.witsGame.revealedSubmissions = null;
           fbMirror.witsSubmissions = {};
           fbWriteSubpath('witsSubmissions', null, 'DELETE');
           renderWitsGame();
@@ -5580,7 +6032,9 @@
               : (wg.qMode === 'oneshot'
                 ? `🏅 จัดลำดับสิทธิ์เลือกของก่อน (${wg.winnerIds.length} ลำดับ): <strong style="color:#fde68a;">${escapeHtml(winNames)}</strong>`
                 : `🎉 ผู้ชนะรับรางวัล <strong>${escapeHtml(wg.prize)}</strong>: <strong style="color:#fde68a;">${escapeHtml(winNames)}</strong>`))
-            : '<span style="color:#fca5a5;">ไม่มีผู้ตอบในรอบนี้ (สละสิทธิ์ทั้งหมด)</span>';
+            : (wg.rule === 'wits'
+              ? '<span style="color:#fca5a5;">ไม่มีผู้ชนะในรอบนี้ (ทุกคนตอบเกินเฉลยหรือไม่ทันเวลา)</span>'
+              : '<span style="color:#fca5a5;">ไม่มีผู้ตอบในรอบนี้ (สละสิทธิ์ทั้งหมด)</span>');
         }
 
         if (isAdmin) {
@@ -5590,9 +6044,12 @@
             return;
           }
           if (!state.guests.length) { stage.innerHTML = '<div class="empty-state">ยังไม่มีผู้เข้าร่วมออนไลน์ในขณะนี้</div>'; return; }
+          const sourceSubs = (wg.phase === 'revealed' && wg.revealedSubmissions && typeof wg.revealedSubmissions === 'object')
+            ? wg.revealedSubmissions
+            : wg.submissions;
           stage.innerHTML = '<div class="meta-caption" style="margin-bottom:6px;">📋 สถานะการตอบของผู้เข้าร่วมทั้งหมด (หากตอบถูกเท่ากัน ตัดสินด้วยความไว):</div><div class="wits-status-grid">' +
             state.guests.map(g => {
-              const gVal = getWitsSubValue(wg.submissions[g.id], wg.roundId);
+              const gVal = getWitsSubValue(sourceSubs[g.id], wg.roundId);
               const has = Number.isFinite(gVal);
               const isW = wg.phase === 'revealed' && wg.winnerIds.includes(g.id);
               let st = '<span style="color:var(--muted);">⚪ รอคำถาม</span>';
@@ -5601,7 +6058,14 @@
               } else if (wg.phase === 'revealed') {
                 if (has) {
                   const diffVal = Math.abs(gVal - Number(wg.correctAnswer));
-                  st = `${isW ? '🏆 ' : ''}${gVal.toLocaleString('th-TH')} <small style="opacity:0.8;">(ห่าง ${diffVal.toLocaleString('th-TH')})</small>`;
+                  const isOver = wg.rule === 'wits' && gVal > Number(wg.correctAnswer);
+                  if (isW) {
+                    st = `<span style="color:#fde68a;font-weight:700;">🏆 ${gVal.toLocaleString('th-TH')}</span> <small style="opacity:0.85;">(ห่าง ${diffVal.toLocaleString('th-TH')})</small>`;
+                  } else if (isOver) {
+                    st = `<span style="color:#fda4af;">❌ ${gVal.toLocaleString('th-TH')}</span> <small style="color:#fda4af;">(เกินเฉลย)</small>`;
+                  } else {
+                    st = `${gVal.toLocaleString('th-TH')} <small style="opacity:0.75;">(ห่าง ${diffVal.toLocaleString('th-TH')})</small>`;
+                  }
                 } else {
                   st = '<span style="color:var(--danger);">สละสิทธิ์</span>';
                 }
@@ -5675,7 +6139,7 @@
           </div>`;
         }).join('');
         return `<div style="margin-top:14px;">
-          <div class="meta-caption" style="font-weight:700;color:#fde68a;margin-bottom:6px;">🏅 ลำดับผู้ตอบถูกต้องและไวที่สุด (แสดง ${shown.length} / ${list.length} ลำดับ — เลือกของตามลำดับ):</div>
+          <div class="meta-caption" style="font-weight:700;color:#fde68a;margin-bottom:6px;">🏅 ผู้ได้สิทธิ์/ชนะรอบนี้ ${shown.length} คน (กำหนดไว้ ${limit} ลำดับ • จากผู้ตอบถูก ${list.length} คน):</div>
           <div class="kahoot-lb-list">${rows}</div>
         </div>`;
       }
@@ -5687,7 +6151,7 @@
       let fbEventSource = null;
       let fbPollTimer = null;
       let fbInitialLoaded = false;
-      const fbMirror = { guests: {}, kahootAnswers: {}, witsSubmissions: {}, bingoClaims: {}, costumeVotes: {}, uniquePicks: {}, core: null };
+      const fbMirror = { guests: {}, kahootAnswers: {}, witsSubmissions: {}, bingoClaims: {}, costumeVotes: {}, uniquePicks: {}, circularSteps: {}, core: null };
 
       try {
         const params = new URLSearchParams(window.location.search);
@@ -5730,7 +6194,14 @@
           wheelManualExclusions: state.wheelManualExclusions,
           giftExchangeExclusions: state.giftExchangeExclusions,
           wheelStage: state.wheelStage,
-          costumeVote: state.costumeVote,
+          processedBingoClaimIds: state.processedBingoClaimIds || [],
+          circularClaimedSteps: state.circularClaimedSteps || {},
+          costumeVote: {
+            isOpen: Boolean(state.costumeVote?.isOpen),
+            topLimit: Number(state.costumeVote?.topLimit) || 3,
+            showScores: Boolean(state.costumeVote?.showScores),
+            prize: state.costumeVote?.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม'
+          },
           bingoGame: state.bingoGame,
           uniqueGame: state.uniqueGame,
           winners: state.winners,
@@ -5774,7 +6245,8 @@
             questions: state.witsGame.questions,
             questionsCount: state.witsGame.questions.length,
             winnerIds: state.witsGame.winnerIds,
-            rankedEntries: state.witsGame.rankedEntries || []
+            rankedEntries: state.witsGame.rankedEntries || [],
+            revealedSubmissions: state.witsGame.revealedSubmissions || null
           }
         };
       }
@@ -5803,6 +6275,7 @@
             target.bingoClaims = src.bingoClaims && typeof src.bingoClaims === 'object' ? src.bingoClaims : {};
             target.costumeVotes = src.costumeVotes && typeof src.costumeVotes === 'object' ? src.costumeVotes : {};
             target.uniquePicks = src.uniquePicks && typeof src.uniquePicks === 'object' ? src.uniquePicks : {};
+            target.circularSteps = src.circularSteps && typeof src.circularSteps === 'object' ? src.circularSteps : {};
             target.core = src.core || null;
           }
           return;
@@ -5859,18 +6332,32 @@
           state.wheelManualExclusions = Array.isArray(c.wheelManualExclusions) ? c.wheelManualExclusions : [];
           state.giftExchangeExclusions = Array.isArray(c.giftExchangeExclusions) ? c.giftExchangeExclusions : [];
           if (c.wheelStage && typeof c.wheelStage === 'object') state.wheelStage = c.wheelStage;
+          if (Array.isArray(c.processedBingoClaimIds)) {
+            state.processedBingoClaimIds = c.processedBingoClaimIds;
+          }
+          if (c.circularClaimedSteps && typeof c.circularClaimedSteps === 'object') {
+            state.circularClaimedSteps = c.circularClaimedSteps;
+          }
           if (c.costumeVote && typeof c.costumeVote === 'object') {
-            const coreVotes = (c.costumeVote.votes && typeof c.costumeVote.votes === 'object') ? c.costumeVote.votes : {};
-            const subVotes = (fbMirror.costumeVotes && typeof fbMirror.costumeVotes === 'object') ? fbMirror.costumeVotes : {};
-            state.costumeVote = { ...state.costumeVote, ...c.costumeVote, votes: { ...coreVotes, ...subVotes } };
+            const subVotes = (fbMirror.costumeVotes && typeof fbMirror.costumeVotes === 'object') ? { ...fbMirror.costumeVotes } : {};
+            state.costumeVote = {
+              isOpen: Boolean(c.costumeVote.isOpen),
+              topLimit: Number(c.costumeVote.topLimit) || 3,
+              showScores: Boolean(c.costumeVote.showScores),
+              prize: c.costumeVote.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม',
+              votes: subVotes
+            };
           }
           if (c.bingoGame && typeof c.bingoGame === 'object') {
-            const prevBgPhase = state.bingoGame.phase;
             const prevBgRid = state.bingoGame.roundId;
             const remoteClaimsMap = fbMirror.bingoClaims && typeof fbMirror.bingoClaims === 'object' ? Object.values(fbMirror.bingoClaims) : [];
             const coreClaims = Array.isArray(c.bingoGame.claims) ? c.bingoGame.claims : [];
             const mergedClaimsMap = {};
-            [...coreClaims, ...remoteClaimsMap].forEach(cl => { if (cl && cl.id) mergedClaimsMap[cl.id] = cl; });
+            if (c.bingoGame.phase === 'playing') {
+              [...coreClaims, ...remoteClaimsMap].forEach(cl => { if (cl && cl.id) mergedClaimsMap[cl.id] = cl; });
+            } else {
+              coreClaims.forEach(cl => { if (cl && cl.id) mergedClaimsMap[cl.id] = cl; });
+            }
             state.bingoGame = {
               ...state.bingoGame,
               ...c.bingoGame,
@@ -5878,6 +6365,7 @@
               claims: Object.values(mergedClaimsMap).sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0))
             };
             if (prevBgRid && prevBgRid !== state.bingoGame.roundId) autoDismissWinnerModalForNextRound();
+            hostProcessIncomingBingoClaims();
             if (state.bingoGame.phase === 'playing' && state.bingoGame.mode === 'auto' && !state.bingoGame.autoPaused && !bingoAutoTimer) {
               ensureBingoAutoLoop();
             } else if (state.bingoGame.phase !== 'playing' || state.bingoGame.autoPaused || state.bingoGame.mode !== 'auto') {
@@ -5889,10 +6377,14 @@
             const prevUqPhase = state.uniqueGame.phase;
             const corePicks = (c.uniqueGame.picks && typeof c.uniqueGame.picks === 'object') ? c.uniqueGame.picks : {};
             const subPicks = (fbMirror.uniquePicks && typeof fbMirror.uniquePicks === 'object') ? fbMirror.uniquePicks : {};
+            const mergedPicks = c.uniqueGame.phase === 'revealed'
+              ? { ...corePicks }
+              : { ...corePicks, ...subPicks };
             state.uniqueGame = {
               ...state.uniqueGame,
               ...c.uniqueGame,
-              picks: { ...corePicks, ...subPicks }
+              picks: mergedPicks,
+              finalBreakdown: c.uniqueGame.finalBreakdown || state.uniqueGame.finalBreakdown || null
             };
             if (state.uniqueGame.phase !== 'picking') clearUniqueTimer();
             if (state.uniqueGame.phase === 'picking' && (prevUqPhase !== 'picking' || prevUqRid !== state.uniqueGame.roundId)) {
@@ -5964,6 +6456,7 @@
               questions: c.witsMeta.questionsCount === 0 ? [] : (Array.isArray(c.witsMeta.questions) ? c.witsMeta.questions : state.witsGame.questions),
               winnerIds: Array.isArray(c.witsMeta.winnerIds) ? c.witsMeta.winnerIds : [],
               rankedEntries: Array.isArray(c.witsMeta.rankedEntries) ? c.witsMeta.rankedEntries : [],
+              revealedSubmissions: c.witsMeta.phase === 'revealed' ? (c.witsMeta.revealedSubmissions || state.witsGame.revealedSubmissions || cleanSubs) : null,
               submissions: cleanSubs
             };
             if (state.witsGame.phase !== 'revealed' && witsAutoNextInterval) {
@@ -5985,6 +6478,7 @@
           state.witsGame.submissions = cleanSubs;
           state.kahootGame.answers = khAnsMap;
         }
+        hostProcessIncomingGiftSteps();
         renderAll();
         checkPendingWinnerPopups();
         checkMyGiftQueueTurnPopup();
@@ -6086,27 +6580,27 @@
         const rawUrl = document.getElementById('firebase-db-url-input').value.trim().replace(/\/+$/, '');
         const room = (document.getElementById('firebase-room-id-input').value.trim() || 'happynewyear2569').replace(/[^a-zA-Z0-9_-]/g, '');
         if (!/^https:\/\/.+/i.test(rawUrl)) {
-          fbStatus.style.display = 'block'; fbStatus.style.color = '#fca5a5'; fbStatus.textContent = '❌ กรุณาวาง URL ที่ขึ้นต้นด้วย https://'; return;
+          fbStatus.style.display = 'block'; setStatusTone(fbStatus, 'status-pill-closed'); fbStatus.textContent = '❌ กรุณาวาง URL ที่ขึ้นต้นด้วย https://'; return;
         }
         firebaseConfig = { dbUrl: rawUrl, roomId: room };
         try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(firebaseConfig)); } catch (e) {}
         const res = await fetchFirebaseRoomOnce();
         if (res && res.permDenied) {
           fbStatus.style.display = 'block';
-          fbStatus.style.color = '#fca5a5';
+          setStatusTone(fbStatus, 'status-pill-closed');
           fbStatus.textContent = '⚠️ เชื่อมต่อได้ แต่ติดสิทธิ์ Firebase Rules (401/403)! กรุณาตั้งค่า Rules ใน Firebase Console ให้ .read และ .write เป็น true';
           return;
         }
         if (!fbMirror.core) fbPushCoreState();
         connectFirebaseStream();
-        fbStatus.style.display = 'block'; fbStatus.style.color = '#a7f3d0';
+        fbStatus.style.display = 'block'; setStatusTone(fbStatus, 'status-pill-active');
         fbStatus.textContent = `✅ เชื่อมต่อห้อง "${room}" สำเร็จ! (พารามิเตอร์สำหรับแชร์ลิงก์: ?db=${encodeURIComponent(rawUrl)}&room=${encodeURIComponent(room)})`;
       });
       document.getElementById('btn-disconnect-firebase').addEventListener('click', () => {
         firebaseConfig = { dbUrl: '', roomId: 'happynewyear2569' };
         try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
         connectFirebaseStream();
-        fbStatus.style.display = 'block'; fbStatus.style.color = '#fde68a'; fbStatus.textContent = '🔌 ตัดการเชื่อมต่อ Firebase แล้ว';
+        fbStatus.style.display = 'block'; setStatusTone(fbStatus, 'status-pill-waiting'); fbStatus.textContent = '🔌 ตัดการเชื่อมต่อ Firebase แล้ว';
       });
 
       // Local Cross-Tab Sync
@@ -6143,6 +6637,7 @@
           kahootGame: state.kahootGame,
           circularLoopId: state.circularLoopId, circularLoopPath: state.circularLoopPath,
           circularCurrentIdx: state.circularCurrentIdx, circularDrawnList: state.circularDrawnList,
+          circularClaimedSteps: state.circularClaimedSteps || {}, processedBingoClaimIds: state.processedBingoClaimIds || [],
           circularHasStarted: state.circularHasStarted, witsGame: state.witsGame
         };
         try { if (syncChannel) syncChannel.postMessage({ type: 'SYNC_STATE', reason, ts, payload }); } catch (e) {}
@@ -6173,6 +6668,7 @@
             calledNumbers: Array.isArray(p.bingoGame.calledNumbers) ? p.bingoGame.calledNumbers : [],
             claims: Array.isArray(p.bingoGame.claims) ? p.bingoGame.claims : []
           };
+          hostProcessIncomingBingoClaims();
           if (state.bingoGame.phase === 'playing' && state.bingoGame.mode === 'auto' && !state.bingoGame.autoPaused && !bingoAutoTimer) {
             ensureBingoAutoLoop();
           } else if (state.bingoGame.phase !== 'playing' || state.bingoGame.autoPaused || state.bingoGame.mode !== 'auto') {
@@ -6216,6 +6712,8 @@
         if (Array.isArray(p.circularLoopPath)) state.circularLoopPath = p.circularLoopPath;
         if (typeof p.circularCurrentIdx === 'number') state.circularCurrentIdx = p.circularCurrentIdx;
         if (Array.isArray(p.circularDrawnList)) state.circularDrawnList = p.circularDrawnList;
+        if (p.circularClaimedSteps && typeof p.circularClaimedSteps === 'object') state.circularClaimedSteps = p.circularClaimedSteps;
+        if (Array.isArray(p.processedBingoClaimIds)) state.processedBingoClaimIds = p.processedBingoClaimIds;
         if (typeof p.circularHasStarted === 'boolean') state.circularHasStarted = p.circularHasStarted;
         if (p.witsGame) {
           const prevPhase = state.witsGame.phase, prevRid = state.witsGame.roundId;
@@ -6234,6 +6732,7 @@
             ensureWitsAutoNextLoop();
           }
         }
+        hostProcessIncomingGiftSteps();
         renderAll();
         checkPendingWinnerPopups();
         checkMyGiftQueueTurnPopup();
