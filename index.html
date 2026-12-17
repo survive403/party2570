@@ -896,7 +896,7 @@
           <div class="action-icon-wrap" style="color: #f472b6;">👗</div>
           <div class="action-info">
             <span class="action-badge">I Love My Job</span>
-            <h3 class="action-title"><span class="action-title-short">โหวดชุด</span><span class="action-title-full">โหวดเครื่องแต่งกาย</span></h3>
+            <h3 class="action-title"><span class="action-title-short">โหวตชุด</span><span class="action-title-full">โหวตเครื่องแต่งกาย</span></h3>
           </div>
         </div>
         <div class="action-card" id="card-witwager" onclick="switchMainModule('witwager')">
@@ -1073,16 +1073,16 @@
             </div>
           </div>
 
-          <!-- View: Costume Vote (โหวดชุดเครื่องแต่งกาย • ห้ามโหวดตัวเอง • เปลี่ยนใจได้จนปิดโหวด • โชว์ Top 3-5 ให้กรรมการตัดสิน) -->
+          <!-- View: Costume Vote (โหวตชุดเครื่องแต่งกาย • ห้ามโหวตตัวเอง • เปลี่ยนใจได้จนปิดโหวต • โชว์ Top 3-5 ให้กรรมการตัดสิน) -->
           <div class="panel-card view-section" style="display: none;" id="view-section-costumevote">
             <div class="panel-title-bar">
-              <h2 class="panel-title">👗 โหวดชุดเครื่องแต่งกาย</h2>
+              <h2 class="panel-title">👗 โหวตชุดเครื่องแต่งกาย</h2>
               <span class="meta-caption status-pill-active" id="costume-status-pill">🟢 เปิดโหวตอยู่ • เปลี่ยนใจได้ตลอด</span>
             </div>
 
             <div class="wits-host-box admin-only-control" data-admin-scope="core">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                <strong style="font-size: 13px; color: var(--brand);">👑 แผงควบคุมการโหวดชุด (Host)</strong>
+                <strong style="font-size: 13px; color: var(--brand);">👑 แผงควบคุมการโหวตชุด (Host)</strong>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                   <button type="button" class="btn btn-secondary status-pill-closed" id="btn-costume-toggle-open" style="min-height: 32px; padding: 4px 10px; font-size: 11px; border-color: var(--danger);">🛑 ปิดโหวต &amp; สรุปผล</button>
                   <button type="button" class="btn btn-ghost-danger" id="btn-costume-reset-votes" style="min-height: 32px; padding: 4px 10px; font-size: 11px;">🔄 ล้างผลโหวต</button>
@@ -1652,6 +1652,9 @@
           phase: 'idle',
           currentIdx: 0,
           durationSec: 15,
+          endsAt: 0,
+          autoNextEndsAt: 0,
+          awarded: false,
           timeLeft: 15,
           timeUp: false,
           autoRun: true,
@@ -1691,6 +1694,8 @@
           topLimit: 3,
           showScores: false,
           prize: 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม',
+          awarded: false,
+          awardedWinnerName: '',
           votes: {}
         },
         adminLevel: 'none',
@@ -1704,6 +1709,8 @@
           prize: '',
           rule: 'wits',
           durationSec: 15,
+          endsAt: 0,
+          autoNextEndsAt: 0,
           timeLeft: 15,
           timeUp: false,
           autoRun: true,
@@ -1766,6 +1773,7 @@
           rule: 'lowest', // 'lowest' | 'highest'
           maxNum: 15,
           durationSec: 15,
+          endsAt: 0,
           timeLeft: 15,
           timeUp: false,
           prize: 'รางวัล Unique Number',
@@ -1864,7 +1872,7 @@
 
         let loopWasReset = false;
         if (state.circularHasStarted && !isCircularLoopCompleted() && state.circularLoopPath.some(p => p.id === guestId)) {
-          resetCircularLoop();
+          resetCircularLoop(Boolean(pushRemote));
           loopWasReset = true;
         }
 
@@ -2221,7 +2229,7 @@
           });
         }
         lines.push('');
-        lines.push('👗 4. สรุปผลโหวดชุดเครื่องแต่งกาย:');
+        lines.push('👗 4. สรุปผลโหวตชุดเครื่องแต่งกาย:');
         const cvFinalists = getCostumeFinalists(state.costumeVote);
         if (cvFinalists.length === 0) {
           lines.push('   - ยังไม่มีคะแนนโหวต');
@@ -2560,15 +2568,22 @@
 
       document.getElementById('btn-leave-party').addEventListener('click', () => {
         if (!mySessionGuestId) return;
-        const gid = mySessionGuestId;
-        purgeGuestDataById(gid, true);
-        setMySessionGuest(null);
-        state.deviceRole = 'guest_unselected';
-        try { if (syncChannel) syncChannel.postMessage({ type: 'GUEST_LEAVE', guestId: gid }); } catch (e) {}
-        broadcastLocalOnly('guest_left');
-        document.getElementById('party-lobby-screen').style.display = 'none';
-        document.getElementById('gatekeeper-screen').style.display = 'block';
-        renderAll();
+        askSafetyConfirm(
+          'ออกจากงานปาร์ตี้?',
+          'หากออกตอนนี้ ชื่อของคุณ คะแนนสะสม Kahoot และสิทธิ์ในคิวแลกของขวัญจะถูกลบออกจากห้อง ต้องการออกใช่หรือไม่?',
+          () => {
+            if (!mySessionGuestId) return;
+            const gid = mySessionGuestId;
+            purgeGuestDataById(gid, true);
+            setMySessionGuest(null);
+            state.deviceRole = 'guest_unselected';
+            try { if (syncChannel) syncChannel.postMessage({ type: 'GUEST_LEAVE', guestId: gid }); } catch (e) {}
+            broadcastLocalOnly('guest_left');
+            document.getElementById('party-lobby-screen').style.display = 'none';
+            document.getElementById('gatekeeper-screen').style.display = 'block';
+            renderAll();
+          }
+        );
       });
 
       function markScreenSleep() {
@@ -2688,19 +2703,9 @@
       }
 
       /* === PART 5: NAVIGATION, GUESTS, LUCKY WHEEL, ONE-CLICK GIFT LOOP & TIE-AWARE VOTING === */
-      window.switchMainModule = function(mod) {
-        state.activeModule = mod;
-        document.querySelectorAll('.action-card').forEach(c => c.classList.remove('active'));
-        document.getElementById('card-' + mod)?.classList.add('active');
-        const key = mod === 'checkin' ? 'main' : mod;
-        document.querySelectorAll('.view-section').forEach(s => { s.style.display = 'none'; });
-        document.getElementById('view-section-' + key).style.display = 'block';
-        if (key === 'luckydraw') setTimeout(drawLuckyWheel, 30);
-      };
-
-      function renderGuests() {
-        updateRoleVisibility();
+      function renderGuestGridOnly() {
         const grid = document.getElementById('main-guests-display-grid');
+        if (!grid) return;
         grid.innerHTML = '';
         const isAdmin = canManageCore();
 
@@ -2717,19 +2722,47 @@
             grid.appendChild(card);
           });
         }
+      }
 
+      function renderActiveModule(mod) {
+        const active = mod || state.activeModule || 'checkin';
+        if (active === 'checkin') {
+          renderGuestGridOnly();
+        } else if (active === 'luckydraw') {
+          renderPrizes();
+          syncWheelStageUI();
+          drawLuckyWheel();
+        } else if (active === 'giftdraw') {
+          updateCircularLoopUI();
+        } else if (active === 'costumevote') {
+          renderCostumeVote();
+        } else if (active === 'kahoot') {
+          renderKahootGame();
+        } else if (active === 'witwager') {
+          renderWitsGame();
+        } else if (active === 'bingo') {
+          renderBingoGame();
+        } else if (active === 'uniquenum') {
+          renderUniqueGame();
+        }
+      }
+
+      window.switchMainModule = function(mod) {
+        state.activeModule = mod;
+        document.querySelectorAll('.action-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('card-' + mod)?.classList.add('active');
+        const key = mod === 'checkin' ? 'main' : mod;
+        document.querySelectorAll('.view-section').forEach(s => { s.style.display = 'none'; });
+        document.getElementById('view-section-' + key).style.display = 'block';
+        renderActiveModule(mod);
+        if (key === 'luckydraw') setTimeout(drawLuckyWheel, 30);
+      };
+
+      function renderGuests() {
+        updateRoleVisibility();
         document.querySelectorAll('.guest-counter-val').forEach(el => { el.textContent = state.guests.length; });
         document.getElementById('tb-joined-count').textContent = state.guests.length;
-
-        renderPrizes();
-        syncWheelStageUI();
-        drawLuckyWheel();
-        renderCostumeVote();
-        renderKahootGame();
-        renderWitsGame();
-        renderBingoGame();
-        renderUniqueGame();
-        updateCircularLoopUI();
+        renderActiveModule(state.activeModule);
       }
 
       window.removeGuest = function(id) {
@@ -3087,12 +3120,19 @@
       });
 
       // Circular Single-Loop Gift Exchange (ปลดล็อกคิวถัดไปทันทีในคลิกเดียว + เด้งเตือนคิวถัดไป!)
-      function resetCircularLoop() {
+      function resetCircularLoop(clearRemote) {
         state.circularLoopId = '';
         state.circularHasStarted = false;
         state.circularLoopPath = [];
         state.circularCurrentIdx = 0;
         state.circularDrawnList = [];
+        state.circularClaimedSteps = {};
+        if (typeof fbMirror !== 'undefined' && fbMirror) {
+          fbMirror.circularSteps = {};
+        }
+        if (clearRemote !== false) {
+          fbWriteSubpath('circularSteps', null, 'DELETE');
+        }
       }
 
       function getActiveGiftExchangePool() {
@@ -3412,10 +3452,16 @@
         const currentRid = (bg && bg.roundId) ? String(bg.roundId) : '';
         const calledSet = new Set(Array.isArray(bg?.calledNumbers) ? bg.calledNumbers : []);
         if (!currentRid || bg?.phase === 'setup') {
+          if (myBingoMarksState.roundId !== currentRid || bingoTapFeedbackMsg) {
+            bingoTapFeedbackMsg = '';
+            bingoInvalidNum = null;
+          }
           myBingoMarksState = { roundId: currentRid, marks: [] };
           return new Set();
         }
         if (myBingoMarksState.roundId !== currentRid) {
+          bingoTapFeedbackMsg = '';
+          bingoInvalidNum = null;
           try {
             const raw = localStorage.getItem(BINGO_MARKS_STORAGE_KEY);
             const parsed = raw ? JSON.parse(raw) : null;
@@ -3976,14 +4022,18 @@
         if (uniqueTimerInterval) { clearInterval(uniqueTimerInterval); uniqueTimerInterval = null; }
       }
 
-      function getLocalUniqueRemainingMs(ug) {
-        if (!ug || ug.phase !== 'picking' || ug.timeUp) return 0;
+      function getUniqueEndsAtMs(ug) {
+        if (!ug) return 0;
+        if (typeof ug.endsAt === 'number' && ug.endsAt > 0) return ug.endsAt;
         const rid = ug.roundId || 'uq_default';
         const durMs = (Number(ug.durationSec) || 15) * 1000;
-        if (!localUniqueDeadlines[rid]) {
-          localUniqueDeadlines[rid] = Date.now() + durMs;
-        }
-        return Math.max(0, localUniqueDeadlines[rid] - Date.now());
+        if (!localUniqueDeadlines[rid]) localUniqueDeadlines[rid] = Date.now() + durMs;
+        return localUniqueDeadlines[rid];
+      }
+
+      function getLocalUniqueRemainingMs(ug) {
+        if (!ug || ug.phase !== 'picking' || ug.timeUp) return 0;
+        return Math.max(0, getUniqueEndsAtMs(ug) - Date.now());
       }
 
       function ensureUniqueCountdownLoop() {
@@ -4030,13 +4080,15 @@
         const dur = Math.max(5, Math.min(60, Number(document.getElementById('unique-sec-select')?.value) || 15));
         const prize = document.getElementById('unique-prize-input')?.value.trim() || 'รางวัล Unique Number';
         const rid = 'uq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-        localUniqueDeadlines[rid] = Date.now() + dur * 1000;
+        const endsAtMs = Date.now() + dur * 1000;
+        localUniqueDeadlines[rid] = endsAtMs;
 
         ug.roundId = rid;
         ug.phase = 'picking';
         ug.rule = rule;
         ug.maxNum = maxNum;
         ug.durationSec = dur;
+        ug.endsAt = endsAtMs;
         ug.timeLeft = dur;
         ug.timeUp = false;
         ug.prize = prize;
@@ -4168,6 +4220,7 @@
         askSafetyConfirm('รีเซ็ตรอบเกม Unique Number?', 'ตัวเลขที่ผู้เล่นเลือกในรอบนี้จะถูกล้างออกทั้งหมด', () => {
           clearUniqueTimer();
           state.uniqueGame.roundId = '';
+          state.uniqueGame.endsAt = 0;
           state.uniqueGame.phase = 'idle';
           state.uniqueGame.timeUp = false;
           state.uniqueGame.picks = {};
@@ -4249,7 +4302,7 @@
         }
 
         if (ug.phase === 'picking') {
-          const myId = (!isAdmin && state.deviceRole && !isAnyAdmin() && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
+          const myId = (!isAnyAdmin() && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
           const myPickEntry = myId ? picksMap[myId] : null;
           const myNum = (myPickEntry && (!ug.roundId || !myPickEntry.roundId || myPickEntry.roundId === ug.roundId)) ? Number(myPickEntry.num) : null;
           const maxN = Number(ug.maxNum) || 15;
@@ -4341,7 +4394,7 @@
           : '<div class="empty-state">ไม่มีผู้ส่งตัวเลขในรอบนี้</div>');
       }
 
-// === COSTUME VOTE ENGINE (โหวดชุดเครื่องแต่งกาย • ห้ามโหวดตัวเอง • เปลี่ยนใจได้จนปิดโหวด • โชว์ Top 3-5) ===
+// === COSTUME VOTE ENGINE (โหวตชุดเครื่องแต่งกาย • ห้ามโหวตตัวเอง • เปลี่ยนใจได้จนปิดโหวต • โชว์ Top 3-5) ===
       let costumeSelectedJudgeWinnerId = '';
 
       window.castCostumeVote = function(targetGuestId) {
@@ -4371,6 +4424,20 @@
       document.getElementById('btn-costume-toggle-open')?.addEventListener('click', () => {
         if (!canManageCore()) return;
         const cv = state.costumeVote;
+        if (!cv.isOpen && cv.awarded) {
+          askSafetyConfirm('เปิดโหวตชุดเครื่องแต่งกายรอบใหม่?', 'การเปิดโหวตใหม่จะล้างสถานะผู้ชนะเดิมเพื่อเริ่มโหวตใหม่', () => {
+            cv.isOpen = true;
+            cv.awarded = false;
+            cv.awardedWinnerName = '';
+            cv.votes = {};
+            fbMirror.costumeVotes = {};
+            fbWriteSubpath('costumeVotes', null, 'DELETE');
+            costumeSelectedJudgeWinnerId = '';
+            renderCostumeVote();
+            syncAdminCore('costume_vote_reopened');
+          });
+          return;
+        }
         cv.isOpen = !cv.isOpen;
         cv.prize = document.getElementById('costume-prize-input')?.value.trim() || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม';
         costumeSelectedJudgeWinnerId = '';
@@ -4405,6 +4472,8 @@
         askSafetyConfirm('ล้างผลโหวตชุดเครื่องแต่งกายทั้งหมด?', 'คะแนนโหวตทั้งหมดจะถูกล้างและเปิดโหวตใหม่', () => {
           state.costumeVote.votes = {};
           state.costumeVote.isOpen = true;
+          state.costumeVote.awarded = false;
+          state.costumeVote.awardedWinnerName = '';
           fbMirror.costumeVotes = {};
           fbWriteSubpath('costumeVotes', null, 'DELETE');
           costumeSelectedJudgeWinnerId = '';
@@ -4422,11 +4491,14 @@
       document.getElementById('btn-costume-award-top1')?.addEventListener('click', () => {
         if (!canManageCore()) return;
         const cv = state.costumeVote;
+        if (cv.isOpen || cv.awarded) return;
         const finalists = getCostumeFinalists(cv);
         const chosen = finalists.find(f => f.id === costumeSelectedJudgeWinnerId) || finalists[0];
         if (!chosen) return;
         const prizeName = document.getElementById('costume-prize-input')?.value.trim() || cv.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม';
         cv.isOpen = false;
+        cv.awarded = true;
+        cv.awardedWinnerName = chosen.name;
         state.winners.unshift({
           name: chosen.name,
           prize: `${prizeName} (กรรมการคัดเลือกจากผู้มีคะแนนโหวต ${finalists.length} ลำดับแรก)`,
@@ -4452,10 +4524,10 @@
             id: g.id,
             name: g.name,
             votes: Number(tally[g.id] || 0),
-            order: g.order || idx
+            seed: ((g.id.charCodeAt(g.id.length - 1) || 0) * 31 + idx * 17) % 997
           }))
           .filter(item => item.votes > 0)
-          .sort((a, b) => (b.votes - a.votes) || (a.order - b.order));
+          .sort((a, b) => (b.votes - a.votes) || (a.seed - b.seed));
       }
 
       function getCostumeFinalists(cv) {
@@ -4490,13 +4562,22 @@
           }
         }
 
+        const anyHostDevice = isAnyAdmin();
+        const awardBtn = document.getElementById('btn-costume-award-top1');
+        if (awardBtn && isAdmin) {
+          awardBtn.disabled = Boolean(cv.isOpen || cv.awarded);
+          awardBtn.textContent = cv.awarded
+            ? `✅ บันทึกผู้ชนะแล้ว (${cv.awardedWinnerName || ''})`
+            : (cv.isOpen ? '🛑 ปิดโหวตก่อนจึงบันทึกผู้ชนะได้' : '🏆 บันทึกผู้ชนะที่กรรมการเลือก');
+        }
+
         const votesMap = (cv.votes && typeof cv.votes === 'object') ? cv.votes : {};
         const totalVotesCast = Object.keys(votesMap).filter(vid => state.guests.some(g => g.id === vid)).length;
-        const myId = (!isAdmin && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
+        const myId = (!anyHostDevice && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
         const myVotedForId = myId ? votesMap[myId] : '';
 
         if (!state.guests.length) {
-          stage.innerHTML = '<div class="empty-state">ยังไม่มีผู้เข้าร่วมในห้องสำหรับโหวดชุดเครื่องแต่งกาย</div>';
+          stage.innerHTML = '<div class="empty-state">ยังไม่มีผู้เข้าร่วมในห้องสำหรับโหวตชุดเครื่องแต่งกาย</div>';
           return;
         }
 
@@ -4505,9 +4586,11 @@
             const isSelf = Boolean(myId && g.id === myId);
             const isPicked = Boolean(myId && myVotedForId === g.id);
             const disabledAttr = (!myId || isSelf) ? 'disabled' : '';
-            const badgeText = isSelf
-              ? '🚫 โหวดให้ตัวเองไม่ได้'
-              : (isPicked ? '💖 โหวตแล้ว (แตะเพื่อเปลี่ยน/ยกเลิก)' : '👗 โหวตชุดนี้');
+            const badgeText = anyHostDevice
+              ? '👑 โหมด Host (งดโหวต)'
+              : (isSelf
+                ? '🚫 โหวตให้ตัวเองไม่ได้'
+                : (isPicked ? '💖 โหวตแล้ว (แตะเพื่อเปลี่ยน/ยกเลิก)' : '👗 โหวตชุดนี้'));
             return `<button type="button" class="btn ${isPicked ? 'btn-primary' : 'btn-secondary'}" ${disabledAttr} style="justify-content:space-between;width:100%;min-height:46px;padding:8px 12px;font-size:13px;" onclick="castCostumeVote('${escapeHtml(g.id)}')">
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.name)}</span>
               <span style="font-size:11px;flex-shrink:0;">${badgeText}</span>
@@ -4518,7 +4601,7 @@
             ? (myVotedForId
               ? `คุณกำลังโหวตให้: <strong style="color:#fde68a;">${escapeHtml(state.guests.find(g => g.id === myVotedForId)?.name || '-')}</strong> (เปลี่ยนใจกดเลือกคนอื่นได้จนกว่า Host จะปิดโหวต)`
               : 'คุณยังไม่ได้เลือกโหวต (เลือกใครก็ได้ที่ไม่ใช่ตัวเอง)')
-            : (isAdmin ? 'โหมด Host • ผู้ร่วมงานกำลังโหวตและเปลี่ยนใจได้จนกว่าจะกดปิดโหวต' : 'ลงชื่อเข้างานเพื่อร่วมโหวดชุดเครื่องแต่งกาย');
+            : (anyHostDevice ? 'โหมด Host • ผู้ร่วมงานกำลังโหวตและเปลี่ยนใจได้จนกว่าจะกดปิดโหวต' : 'ลงชื่อเข้างานเพื่อร่วมโหวตชุดเครื่องแต่งกาย');
 
           stage.innerHTML = `
             <div style="background:#0b1222;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -4542,28 +4625,39 @@
 
         const scoreNotice = cv.showScores
           ? `📊 แสดงคะแนนโหวตเพื่อความโปร่งใส (คัดเฉพาะผู้มีคะแนนโหวต ${finalists.length} จากสูงสุด ${limit} ลำดับ)`
-          : `🙈 ซ่อนคะแนนโหวตเพื่อลดอคติของคณะกรรมการ (คัดเฉพาะผู้มีคะแนนโหวต ${finalists.length} จากสูงสุด ${limit} ลำดับ ให้กรรมการพิจารณาตัดสิน)`;
+          : `🙈 ซ่อนคะแนนและลำดับคะแนนโหวตเพื่อลดอคติของคณะกรรมการ (รายชื่อผู้เข้ารอบ ${finalists.length} จากสูงสุด ${limit} ลำดับ)`;
 
         const rowsHtml = finalists.map((item, idx) => {
           const rankNum = idx + 1;
-          const medal = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : `#${rankNum}`));
-          const isSelectedByJudge = isAdmin && costumeSelectedJudgeWinnerId === item.id;
-          const scorePart = cv.showScores ? `<span style="color:var(--brand);font-weight:800;">${item.votes} โหวต</span>` : `<span style="color:var(--muted);font-size:11px;">เข้ารอบตัดสิน</span>`;
-          const judgeBtn = isAdmin
+          const medal = cv.showScores
+            ? (rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : `#${rankNum}`)))
+            : '👗';
+          const isSelectedByJudge = isAdmin && !cv.awarded && costumeSelectedJudgeWinnerId === item.id;
+          const isAwardedWinner = Boolean(cv.awarded && cv.awardedWinnerName === item.name);
+          const scorePart = cv.showScores
+            ? `<span style="color:var(--brand);font-weight:800;">${item.votes} โหวต</span>`
+            : `<span style="color:var(--muted);font-size:11px;">${isAwardedWinner ? '🏆 ผู้ชนะที่กรรมการเลือก' : 'ผู้เข้ารอบตัดสิน'}</span>`;
+          const judgeBtn = (isAdmin && !cv.awarded)
             ? `<button type="button" class="btn ${isSelectedByJudge ? 'btn-primary' : 'btn-secondary'}" style="min-height:28px;padding:3px 9px;font-size:11px;" onclick="pickJudgeWinnerCandidate('${escapeHtml(item.id)}')">${isSelectedByJudge ? '✓ เลือกคนนี้' : 'เลือก'}</button>`
             : '';
-          return `<div class="kahoot-lb-row${rankNum === 1 ? ' is-top1' : ''}${item.id === myId ? ' is-me' : ''}">
-            <span style="font-weight:700;">${medal} ลำดับที่ ${rankNum}: ${escapeHtml(item.name)}${item.id === myId ? ' <small style="color:#38bdf8;">(คุณ)</small>' : ''}</span>
+          const rowHighlight = (cv.showScores && rankNum === 1) || isAwardedWinner ? ' is-top1' : '';
+          return `<div class="kahoot-lb-row${rowHighlight}${item.id === myId ? ' is-me' : ''}">
+            <span style="font-weight:700;">${medal} ${cv.showScores ? `อันดับที่ ${rankNum}: ` : ''}${escapeHtml(item.name)}${item.id === myId ? ' <small style="color:#38bdf8;">(คุณ)</small>' : ''}</span>
             <span style="display:inline-flex;align-items:center;gap:8px;">${scorePart}${judgeBtn}</span>
           </div>`;
         }).join('');
 
+        const awardedBanner = cv.awarded && cv.awardedWinnerName
+          ? `<div style="background:rgba(16,185,129,0.16);border:1px solid var(--success);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#a7f3d0;font-weight:700;">🏆 กรรมการตัดสินให้ <strong>${escapeHtml(cv.awardedWinnerName)}</strong> ได้รับรางวัล: ${escapeHtml(cv.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม')}</div>`
+          : '';
+
         stage.innerHTML = `
           <div class="wits-question-banner" style="border-color:var(--brand);margin-bottom:10px;">
             <div style="font-size:34px;line-height:1.1;">👗🏆</div>
-            <h3 style="margin:6px 0 4px;font-size:18px;color:#fde68a;">สรุป ${finalists.length} ลำดับแรกให้คณะกรรมการตัดสิน</h3>
+            <h3 style="margin:6px 0 4px;font-size:18px;color:#fde68a;">สรุป ${finalists.length} รายชื่อผู้เข้ารอบให้คณะกรรมการตัดสิน</h3>
             <p style="margin:0;font-size:12px;color:#cbd5e1;">${escapeHtml(scoreNotice)}</p>
           </div>
+          ${awardedBanner}
           <div class="kahoot-lb-list">${rowsHtml}</div>
         `;
       }
@@ -4578,25 +4672,33 @@
         if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
       }
 
+      function getKahootEndsAtMs(kg) {
+        if (!kg) return 0;
+        if (typeof kg.endsAt === 'number' && kg.endsAt > 0) return kg.endsAt;
+        const rid = kg.roundId || 'kh_default';
+        const durMs = (Number(kg.durationSec) || 15) * 1000;
+        if (!localKahootDeadlines[rid]) localKahootDeadlines[rid] = Date.now() + durMs;
+        return localKahootDeadlines[rid];
+      }
+
       function getLocalKahootRemainingMs(kg) {
         if (!kg || kg.phase !== 'asking') return 0;
         if (kg.timeUp) return 0;
-        const rid = kg.roundId || 'kh_default';
-        const durMs = (kg.durationSec || 15) * 1000;
-        if (!localKahootDeadlines[rid]) {
-          localKahootDeadlines[rid] = Date.now() + durMs;
-        }
-        return Math.max(0, localKahootDeadlines[rid] - Date.now());
+        return Math.max(0, getKahootEndsAtMs(kg) - Date.now());
+      }
+
+      function getKahootAutoNextEndsAtMs(kg) {
+        if (!kg || kg.phase !== 'revealed' || !kg.autoRun) return 0;
+        if (typeof kg.autoNextEndsAt === 'number' && kg.autoNextEndsAt > 0) return kg.autoNextEndsAt;
+        const rid = (kg.roundId || 'kh_default') + '_next';
+        const delayMs = (Number(kg.autoDelaySec) || 5) * 1000;
+        if (!localKahootAutoNextDeadlines[rid]) localKahootAutoNextDeadlines[rid] = Date.now() + delayMs;
+        return localKahootAutoNextDeadlines[rid];
       }
 
       function getLocalKahootAutoNextRemainingMs(kg) {
         if (!kg || kg.phase !== 'revealed' || !kg.autoRun) return 0;
-        const rid = (kg.roundId || 'kh_default') + '_next';
-        const delayMs = (Number(kg.autoDelaySec) || 5) * 1000;
-        if (!localKahootAutoNextDeadlines[rid]) {
-          localKahootAutoNextDeadlines[rid] = Date.now() + delayMs;
-        }
-        return Math.max(0, localKahootAutoNextDeadlines[rid] - Date.now());
+        return Math.max(0, getKahootAutoNextEndsAtMs(kg) - Date.now());
       }
 
       function ensureKahootCountdownLoop() {
@@ -4690,7 +4792,8 @@
         if (!qObj) return;
         const dur = Number(qObj.sec) || 15;
         const newRid = 'kh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-        localKahootDeadlines[newRid] = Date.now() + (dur * 1000);
+        const endsAtMs = Date.now() + (dur * 1000);
+        localKahootDeadlines[newRid] = endsAtMs;
 
         const chkAuto = document.getElementById('chk-kahoot-autorun');
         const selDelay = document.getElementById('kahoot-autodelay-select');
@@ -4700,6 +4803,9 @@
         kg.roundId = newRid;
         kg.phase = 'asking';
         kg.durationSec = dur;
+        kg.endsAt = endsAtMs;
+        kg.autoNextEndsAt = 0;
+        kg.awarded = false;
         kg.timeLeft = dur;
         kg.timeUp = false;
         kg.prize = document.getElementById('kahoot-prize-input').value.trim() || 'รางวัลแชมป์ Kahoot ประจำปีใหม่';
@@ -4720,12 +4826,16 @@
         const qObj = kg.questions[kg.currentIdx];
         if (!qObj) return;
         const durMs = (kg.durationSec || 15) * 1000;
+        const roundEndMs = getKahootEndsAtMs(kg);
         const newLastPts = {};
 
         state.guests.forEach(g => {
           const ansObj = kg.answers[g.id];
           if (ansObj && ansObj.roundId === kg.roundId && Number(ansObj.choice) === Number(qObj.answer)) {
-            const ratio = Math.min(1, Math.max(0, Number(ansObj.remMs || 0) / durMs));
+            const remAtSubmit = typeof ansObj.submittedAt === 'number' && ansObj.submittedAt > 0
+              ? Math.max(0, roundEndMs - ansObj.submittedAt)
+              : Number(ansObj.remMs || 0);
+            const ratio = Math.min(1, Math.max(0, remAtSubmit / durMs));
             const pts = Math.round(500 + 500 * ratio);
             newLastPts[g.id] = pts;
             kg.scores[g.id] = Number(kg.scores[g.id] || 0) + pts;
@@ -4741,7 +4851,11 @@
 
         if (kg.autoRun) {
           const nextKey = (kg.roundId || 'kh_default') + '_next';
-          localKahootAutoNextDeadlines[nextKey] = Date.now() + ((Number(kg.autoDelaySec) || 5) * 1000);
+          const nextMs = Date.now() + ((Number(kg.autoDelaySec) || 5) * 1000);
+          localKahootAutoNextDeadlines[nextKey] = nextMs;
+          kg.autoNextEndsAt = nextMs;
+        } else {
+          kg.autoNextEndsAt = 0;
         }
 
         playRevealChimeSound();
@@ -4755,6 +4869,11 @@
         if (!canManageKahoot()) return;
         clearAllKahootTimers();
         const kg = state.kahootGame;
+        kg.autoNextEndsAt = 0;
+        if (kg.phase === 'finished' && kg.awarded) {
+          renderKahootGame();
+          return;
+        }
         kg.prize = document.getElementById('kahoot-prize-input').value.trim() || 'รางวัลแชมป์ Kahoot ประจำปีใหม่';
         const ranked = state.guests
           .map(g => ({ id: g.id, name: g.name, score: Number((kg.scores || {})[g.id] || 0) }))
@@ -4762,12 +4881,14 @@
         const topScore = ranked[0]?.score || 0;
         if (topScore <= 0) {
           kg.phase = 'finished';
+          kg.awarded = true;
           renderKahootGame();
           syncAdminCore('kahoot_finished');
           return;
         }
         const champs = ranked.filter(r => r.score === topScore);
         kg.phase = 'finished';
+        kg.awarded = true;
         champs.forEach(w => {
           state.winners.unshift({
             name: w.name,
@@ -5037,7 +5158,7 @@
           renderKahootGame();
           return;
         }
-        const payload = { choice: choiceIdx, remMs, roundId: kg.roundId };
+        const payload = { choice: choiceIdx, remMs, submittedAt: Date.now(), roundId: kg.roundId };
         kg.answers[gid] = payload;
         triggerHapticVibration(40);
         renderKahootGame();
@@ -5069,6 +5190,9 @@
           state.kahootGame.roundId = '';
           state.kahootGame.phase = 'idle';
           state.kahootGame.currentIdx = 0;
+          state.kahootGame.endsAt = 0;
+          state.kahootGame.autoNextEndsAt = 0;
+          state.kahootGame.awarded = false;
           state.kahootGame.timeUp = false;
           state.kahootGame.answers = {};
           state.kahootGame.scores = {};
@@ -5156,6 +5280,13 @@
           const btnRev = document.getElementById('btn-kahoot-reveal-q');
           const btnNext = document.getElementById('btn-kahoot-next-q');
           const btnPause = document.getElementById('btn-kahoot-pause-auto');
+          const btnFinishKh = document.getElementById('btn-kahoot-finish-award');
+          if (btnFinishKh) {
+            btnFinishKh.disabled = Boolean(kg.phase === 'finished' && kg.awarded);
+            btnFinishKh.textContent = (kg.phase === 'finished' && kg.awarded)
+              ? '✅ ประกาศแชมป์แล้ว'
+              : '🏆 ประกาศแชมป์ & แจกรางวัล';
+          }
           if (btnStart && btnRev && btnNext && btnPause) {
             const hasQs = kg.questions.length > 0;
             const startFrom = (kg.phase === 'finished' && kg.currentIdx >= kg.questions.length - 1) ? 1 : (kg.currentIdx + 1);
@@ -5207,8 +5338,9 @@
           return;
         }
 
-        const activePlayerId = (state.deviceRole && !canManageKahoot() && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
-        const myAnsObj = (!isAdmin && activePlayerId && kg.answers[activePlayerId]?.roundId === kg.roundId)
+        const anyHostDevice = isAnyAdmin();
+        const activePlayerId = (!anyHostDevice && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
+        const myAnsObj = (!anyHostDevice && activePlayerId && kg.answers[activePlayerId]?.roundId === kg.roundId)
           ? kg.answers[activePlayerId]
           : null;
 
@@ -5225,7 +5357,7 @@
           let rightMeta = '';
 
           if (kg.phase === 'asking') {
-            if (isAdmin || !activePlayerId || myAnsObj || kg.timeUp) {
+            if (anyHostDevice || !activePlayerId || myAnsObj || kg.timeUp) {
               disabledAttr = 'disabled';
             }
             if (myAnsObj) {
@@ -5250,7 +5382,7 @@
         }).join('');
 
         let personalBanner = '';
-        if (!isAdmin && activePlayerId) {
+        if (!anyHostDevice && activePlayerId) {
           if (kg.phase === 'asking') {
             if (myAnsObj) {
               personalBanner = `<div style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;border-radius:10px;padding:10px;text-align:center;font-size:13px;color:#bae6fd;margin-bottom:10px;">✅ <strong>ส่งคำตอบแล้ว!</strong> (เลือกข้อ ${KAHOOT_LETTERS[myAnsObj.choice]}) รอลุ้นเฉลยพร้อมกัน...</div>`;
@@ -5319,28 +5451,40 @@
         if (witsAutoNextInterval) { clearInterval(witsAutoNextInterval); witsAutoNextInterval = null; }
       }
 
-      function getLocalWitsRemainingMs(wg) {
-        if (!wg || wg.phase !== 'asking') return 0;
-        if (wg.timeUp) return 0;
+      function getWitsEndsAtMs(wg) {
+        if (!wg) return 0;
+        if (typeof wg.endsAt === 'number' && wg.endsAt > 0) return wg.endsAt;
         const rid = wg.roundId || 'default_round';
         if (!localRoundDeadlines[rid]) {
           localRoundDeadlines[rid] = Date.now() + ((wg.durationSec || 15) * 1000);
         }
-        return Math.max(0, localRoundDeadlines[rid] - Date.now());
+        return localRoundDeadlines[rid];
+      }
+
+      function getLocalWitsRemainingMs(wg) {
+        if (!wg || wg.phase !== 'asking') return 0;
+        if (wg.timeUp) return 0;
+        return Math.max(0, getWitsEndsAtMs(wg) - Date.now());
       }
 
       function getLocalRoundRemainingSec(wg) {
         return Math.max(0, Math.ceil(getLocalWitsRemainingMs(wg) / 1000));
       }
 
-      function getLocalWitsAutoNextRemainingMs(wg) {
+      function getWitsAutoNextEndsAtMs(wg) {
         if (!wg || wg.phase !== 'revealed' || !wg.autoRun) return 0;
+        if (typeof wg.autoNextEndsAt === 'number' && wg.autoNextEndsAt > 0) return wg.autoNextEndsAt;
         const rid = (wg.roundId || 'wits_default') + '_next';
         const delayMs = (Number(wg.autoDelaySec) || 5) * 1000;
         if (!localWitsAutoNextDeadlines[rid]) {
           localWitsAutoNextDeadlines[rid] = Date.now() + delayMs;
         }
-        return Math.max(0, localWitsAutoNextDeadlines[rid] - Date.now());
+        return localWitsAutoNextDeadlines[rid];
+      }
+
+      function getLocalWitsAutoNextRemainingMs(wg) {
+        if (!wg || wg.phase !== 'revealed' || !wg.autoRun) return 0;
+        return Math.max(0, getWitsAutoNextEndsAtMs(wg) - Date.now());
       }
 
       function ensureWitsCountdownLoop() {
@@ -5423,7 +5567,8 @@
         if (!qObj) return;
         const dur = Number(qObj.sec) || 15;
         const newRoundId = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-        localRoundDeadlines[newRoundId] = Date.now() + (dur * 1000);
+        const endsAtMs = Date.now() + (dur * 1000);
+        localRoundDeadlines[newRoundId] = endsAtMs;
 
         const chkAuto = document.getElementById('chk-wits-autorun');
         const selDelay = document.getElementById('wits-autodelay-select');
@@ -5440,6 +5585,8 @@
         wg.rule = qObj.rule || 'wits';
         wg.qMode = qMode;
         wg.durationSec = dur;
+        wg.endsAt = endsAtMs;
+        wg.autoNextEndsAt = 0;
         wg.timeLeft = dur;
         wg.timeUp = false;
         wg.oneShotRankEnabled = (qMode === 'oneshot' || qMode === 'practice');
@@ -5562,7 +5709,11 @@
 
         if (wg.autoRun) {
           const nextKey = (wg.roundId || 'wits_default') + '_next';
-          localWitsAutoNextDeadlines[nextKey] = Date.now() + ((Number(wg.autoDelaySec) || 5) * 1000);
+          const nextMs = Date.now() + ((Number(wg.autoDelaySec) || 5) * 1000);
+          localWitsAutoNextDeadlines[nextKey] = nextMs;
+          wg.autoNextEndsAt = nextMs;
+        } else {
+          wg.autoNextEndsAt = 0;
         }
 
         renderWinners();
@@ -5890,6 +6041,8 @@
           state.witsGame.roundId = '';
           state.witsGame.phase = 'idle';
           state.witsGame.currentIdx = 0;
+          state.witsGame.endsAt = 0;
+          state.witsGame.autoNextEndsAt = 0;
           state.witsGame.question = '';
           state.witsGame.correctAnswer = null;
           state.witsGame.prize = '';
@@ -6075,7 +6228,7 @@
           return;
         }
 
-        const activePlayerId = (state.deviceRole && !canManageWits() && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
+        const activePlayerId = (!isAnyAdmin() && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
         const me = activePlayerId ? state.guests.find(g => g.id === activePlayerId) : null;
         if (!me) { stage.innerHTML = `<div class="empty-state">${isAnyAdmin() ? 'คุณอยู่ในโหมด Host (ไม่มีสิทธิ์คุมเกมทายตัวเลข • ดูภาพรวมได้อย่างเดียว)' : 'กรุณาลงชื่อเข้างานที่หน้าแรกเพื่อร่วมเล่น'}</div>`; return; }
         const myVal = getWitsSubValue(wg.submissions[me.id], wg.roundId);
@@ -6200,7 +6353,9 @@
             isOpen: Boolean(state.costumeVote?.isOpen),
             topLimit: Number(state.costumeVote?.topLimit) || 3,
             showScores: Boolean(state.costumeVote?.showScores),
-            prize: state.costumeVote?.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม'
+            prize: state.costumeVote?.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม',
+            awarded: Boolean(state.costumeVote?.awarded),
+            awardedWinnerName: state.costumeVote?.awardedWinnerName || ''
           },
           bingoGame: state.bingoGame,
           uniqueGame: state.uniqueGame,
@@ -6211,6 +6366,9 @@
             phase: state.kahootGame.phase,
             currentIdx: state.kahootGame.currentIdx,
             durationSec: state.kahootGame.durationSec || 15,
+            endsAt: Number(state.kahootGame.endsAt) || 0,
+            autoNextEndsAt: Number(state.kahootGame.autoNextEndsAt) || 0,
+            awarded: Boolean(state.kahootGame.awarded),
             timeUp: Boolean(state.kahootGame.timeUp),
             autoRun: Boolean(state.kahootGame.autoRun),
             autoDelaySec: Number(state.kahootGame.autoDelaySec) || 5,
@@ -6236,6 +6394,8 @@
             prize: state.witsGame.prize,
             rule: state.witsGame.rule,
             durationSec: state.witsGame.durationSec || 15,
+            endsAt: Number(state.witsGame.endsAt) || 0,
+            autoNextEndsAt: Number(state.witsGame.autoNextEndsAt) || 0,
             timeUp: Boolean(state.witsGame.timeUp),
             autoRun: Boolean(state.witsGame.autoRun),
             autoDelaySec: Number(state.witsGame.autoDelaySec) || 5,
@@ -6345,6 +6505,8 @@
               topLimit: Number(c.costumeVote.topLimit) || 3,
               showScores: Boolean(c.costumeVote.showScores),
               prize: c.costumeVote.prize || 'รางวัลชุดเครื่องแต่งกายยอดเยี่ยม',
+              awarded: Boolean(c.costumeVote.awarded),
+              awardedWinnerName: c.costumeVote.awardedWinnerName || '',
               votes: subVotes
             };
           }
@@ -6364,7 +6526,11 @@
               calledNumbers: Array.isArray(c.bingoGame.calledNumbers) ? c.bingoGame.calledNumbers : [],
               claims: Object.values(mergedClaimsMap).sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0))
             };
-            if (prevBgRid && prevBgRid !== state.bingoGame.roundId) autoDismissWinnerModalForNextRound();
+            if (prevBgRid !== state.bingoGame.roundId) {
+              bingoTapFeedbackMsg = '';
+              bingoInvalidNum = null;
+              if (prevBgRid) autoDismissWinnerModalForNextRound();
+            }
             hostProcessIncomingBingoClaims();
             if (state.bingoGame.phase === 'playing' && state.bingoGame.mode === 'auto' && !state.bingoGame.autoPaused && !bingoAutoTimer) {
               ensureBingoAutoLoop();
@@ -6403,6 +6569,9 @@
               phase: c.kahootMeta.phase || 'idle',
               currentIdx: typeof c.kahootMeta.currentIdx === 'number' ? c.kahootMeta.currentIdx : 0,
               durationSec: c.kahootMeta.durationSec || 15,
+              endsAt: Number(c.kahootMeta.endsAt) || 0,
+              autoNextEndsAt: Number(c.kahootMeta.autoNextEndsAt) || 0,
+              awarded: Boolean(c.kahootMeta.awarded),
               timeUp: Boolean(c.kahootMeta.timeUp),
               autoRun: typeof c.kahootMeta.autoRun === 'boolean' ? c.kahootMeta.autoRun : state.kahootGame.autoRun,
               autoDelaySec: Number(c.kahootMeta.autoDelaySec) || 5,
@@ -6447,6 +6616,8 @@
               prize: c.witsMeta.prize || '',
               rule: c.witsMeta.rule || 'wits',
               durationSec: c.witsMeta.durationSec || 15,
+              endsAt: Number(c.witsMeta.endsAt) || 0,
+              autoNextEndsAt: Number(c.witsMeta.autoNextEndsAt) || 0,
               timeUp: Boolean(c.witsMeta.timeUp),
               autoRun: typeof c.witsMeta.autoRun === 'boolean' ? c.witsMeta.autoRun : state.witsGame.autoRun,
               autoDelaySec: Number(c.witsMeta.autoDelaySec) || 5,
@@ -6662,12 +6833,18 @@
         if (p.wheelStage) state.wheelStage = p.wheelStage;
         if (p.costumeVote && typeof p.costumeVote === 'object') state.costumeVote = { ...state.costumeVote, ...p.costumeVote, votes: (p.costumeVote.votes && typeof p.costumeVote.votes === 'object') ? p.costumeVote.votes : {} };
         if (p.bingoGame && typeof p.bingoGame === 'object') {
+          const prevLocalBgRid = state.bingoGame.roundId;
           state.bingoGame = {
             ...state.bingoGame,
             ...p.bingoGame,
             calledNumbers: Array.isArray(p.bingoGame.calledNumbers) ? p.bingoGame.calledNumbers : [],
             claims: Array.isArray(p.bingoGame.claims) ? p.bingoGame.claims : []
           };
+          if (prevLocalBgRid !== state.bingoGame.roundId) {
+            bingoTapFeedbackMsg = '';
+            bingoInvalidNum = null;
+            if (prevLocalBgRid) autoDismissWinnerModalForNextRound();
+          }
           hostProcessIncomingBingoClaims();
           if (state.bingoGame.phase === 'playing' && state.bingoGame.mode === 'auto' && !state.bingoGame.autoPaused && !bingoAutoTimer) {
             ensureBingoAutoLoop();
