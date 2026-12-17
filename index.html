@@ -340,8 +340,7 @@
     .empty-state { text-align: center; padding: 22px 14px; border: 1px dashed var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 13px; }
 
     /* === 6. GATEKEEPER & ACTIVITY MODULES === */
-    .gatekeeper-grid { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 900px; margin: 0 auto 20px; }
-    @media (min-width: 768px) { .gatekeeper-grid { grid-template-columns: 1.2fr 0.8fr; gap: 18px; } }
+    .gatekeeper-grid { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 560px; margin: 0 auto 20px; }
     .gatekeeper-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
 
     .single-player-banner {
@@ -840,21 +839,6 @@
           </div>
         </div>
 
-        <div class="gatekeeper-panel" style="border-color: rgba(245, 158, 11, 0.35); background: linear-gradient(180deg, #162038 0%, #0f172a 100%);">
-          <div>
-            <span class="slot-prize-badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">สำหรับผู้จัดงาน (Host)</span>
-            <h2 style="font-size: 19px; font-weight: 800; color: #fff; margin: 6px 0 8px;">👑 เข้าควบคุมเวทีกลาง &amp; ตั้งค่า</h2>
-            <p style="font-size: 12px; color: var(--muted); margin: 0 0 14px;">
-              ตั้งค่าของรางวัล หมุนวงล้อ เริ่มสายพานแลกของขวัญ ตั้งคำถามทายตัวเลข และคัดลอกสรุปผลส่งเข้า LINE
-            </p>
-            <label class="field-label" for="gatekeeper-admin-pw">รหัสผ่านผู้จัดงาน (Host Password)</label>
-            <input type="password" id="gatekeeper-admin-pw" class="input" placeholder="กรอกรหัสผ่าน Host..." style="text-align: center; letter-spacing: 0.12em;">
-            <p id="gatekeeper-admin-error" class="error-msg">❌ รหัสผ่านผู้จัดงานไม่ถูกต้อง</p>
-          </div>
-          <button type="button" id="btn-gatekeeper-admin-login" class="btn btn-secondary" style="width: 100%; border-color: var(--brand); color: #fde68a; margin-top: 10px;">
-            🔑 เข้าสู่โหมดผู้จัดงาน (Host) ➔
-          </button>
-        </div>
       </div>
     </div>
 
@@ -865,7 +849,6 @@
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button type="button" class="btn btn-primary" id="btn-view-my-prizes" style="min-height: 32px; padding: 4px 10px; font-size: 11px; display: none;">🏆 ดูรางวัลของฉัน</button>
           <button type="button" class="btn btn-ghost-danger" id="btn-leave-party" style="min-height: 32px; padding: 4px 10px; font-size: 11px; display: none;">🚪 ออกจากงาน</button>
-          <button type="button" class="btn btn-secondary" id="btn-switch-to-admin" style="min-height: 32px; padding: 4px 10px; font-size: 11px; border-color: var(--brand); color: #fde68a;">👑 โหมด Host</button>
         </div>
       </div>
 
@@ -2341,7 +2324,6 @@
         if (!matchedLevel) { errEl.classList.add('visible'); return; }
         errEl.classList.remove('visible');
         adminPwModal.classList.remove('open');
-        document.getElementById('gatekeeper-admin-pw').value = '';
 
         let dropped = false;
         if (mySessionGuestId) {
@@ -2363,9 +2345,6 @@
       document.getElementById('btn-confirm-admin-pw').addEventListener('click', () => verifyAndEnterAdmin(adminPwInput.value, adminPwError));
       adminPwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndEnterAdmin(adminPwInput.value, adminPwError); });
       document.getElementById('tb-enter-admin-top-btn').addEventListener('click', openAdminPasswordModal);
-      document.getElementById('btn-switch-to-admin').addEventListener('click', openAdminPasswordModal);
-      document.getElementById('btn-gatekeeper-admin-login').addEventListener('click', () => verifyAndEnterAdmin(document.getElementById('gatekeeper-admin-pw').value, document.getElementById('gatekeeper-admin-error')));
-      document.getElementById('gatekeeper-admin-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndEnterAdmin(document.getElementById('gatekeeper-admin-pw').value, document.getElementById('gatekeeper-admin-error')); });
 
       // Super Host Countdown Celebration Preview Toggle (เฉพาะเครื่อง Host หลัก ไม่กระทบผู้ร่วมงาน)
       const previewCelebrateBtn = document.getElementById('tb-preview-celebrate-btn');
@@ -2647,7 +2626,6 @@
         const topAdminBtn = document.getElementById('tb-enter-admin-top-btn');
         const leaveBtn = document.getElementById('btn-leave-party');
         const myPrizesBtn = document.getElementById('btn-view-my-prizes');
-        const switchAdminBtn = document.getElementById('btn-switch-to-admin');
         const bannerTxt = document.getElementById('role-banner-text');
 
         if (isAdmin) {
@@ -2657,8 +2635,6 @@
           topAdminBtn.textContent = '🔄 สลับรหัส Host';
           leaveBtn.style.display = 'none';
           myPrizesBtn.style.display = 'none';
-          switchAdminBtn.style.display = 'inline-flex';
-          switchAdminBtn.textContent = '🔑 สลับรหัส Host';
           document.getElementById('role-banner-icon').textContent = '👑';
           bannerTxt.innerHTML = `โหมดผู้จัดงาน: <strong style="color:#fde68a;">${escapeHtml(meta.badge)}</strong>`;
         } else if (state.deviceRole !== 'guest_unselected') {
@@ -2669,8 +2645,6 @@
           topAdminBtn.style.display = 'inline-flex';
           topAdminBtn.textContent = '👑 Host';
           leaveBtn.style.display = 'inline-flex';
-          switchAdminBtn.style.display = 'inline-flex';
-          switchAdminBtn.textContent = '👑 โหมด Host';
           if (myWonList.length > 0) {
             myPrizesBtn.style.display = 'inline-flex';
             myPrizesBtn.textContent = `🏆 รางวัลของฉัน (${myWonList.length})`;
