@@ -690,11 +690,11 @@
           <input type="text" id="pw-super-input" class="input" placeholder="ค่าเริ่มต้น: 2569">
         </div>
         <div>
-          <label class="field-label" for="pw-core-input">2️⃣ รหัสผ่าน Host กลาง (คุมทุกอย่าง ยกเว้น Kahoot &amp; ทายตัวเลข)</label>
+          <label class="field-label" for="pw-core-input">2️⃣ รหัสผ่าน Host กลาง (คุมทุกอย่าง ยกเว้น Minority Rule &amp; ทายตัวเลข)</label>
           <input type="text" id="pw-core-input" class="input" placeholder="ค่าเริ่มต้น: stage2569">
         </div>
         <div>
-          <label class="field-label" for="pw-kahoot-input">3️⃣ รหัสผ่าน Host เฉพาะ Kahoot (คุมเฉพาะเกม Kahoot)</label>
+          <label class="field-label" for="pw-kahoot-input">3️⃣ รหัสผ่าน Host เฉพาะ Minority Rule (คุมเฉพาะเกม Minority Rule)</label>
           <input type="text" id="pw-kahoot-input" class="input" placeholder="ค่าเริ่มต้น: kahoot2569">
         </div>
         <div>
@@ -890,10 +890,10 @@
           </div>
         </div>
         <div class="action-card" id="card-kahoot" onclick="switchMainModule('kahoot')">
-          <div class="action-icon-wrap" style="color: #a855f7;">⚡</div>
+          <div class="action-icon-wrap" style="color: #a855f7;">⚖️</div>
           <div class="action-info">
-            <span class="action-badge">ควิซตอบไว</span>
-            <h3 class="action-title">Kahoot</h3>
+            <span class="action-badge">เสียงข้างน้อย</span>
+            <h3 class="action-title"><span class="action-title-short">เสียงน้อย</span><span class="action-title-full">Minority Rule</span></h3>
           </div>
         </div>
         <div class="action-card" id="card-bingo" onclick="switchMainModule('bingo')">
@@ -1099,115 +1099,72 @@
             <div id="costume-stage-container"></div>
           </div>
 
-          <!-- View 4: Kahoot Speed Quiz (ควิซตอบไว 4 ตัวเลือก + สะสมคะแนนความเร็ว + ตารางอันดับ) -->
+          <!-- View 4: Minority Rule (เสียงข้างน้อยรอด • 2 ปุ่ม → เสมอ 1 ตาเปลี่ยน 3 ปุ่ม → เสมออีกคนกดช้าสุดออก 1 คน) -->
           <div class="panel-card view-section" style="display: none;" id="view-section-kahoot">
             <div class="panel-title-bar">
-              <h2 class="panel-title">⚡ ควิซตอบไว Kahoot</h2>
+              <h2 class="panel-title">⚖️ Minority Rule (เสียงข้างน้อยรอด)</h2>
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span class="meta-caption">ตอบถูก + ตอบไว = ยิ่งได้คะแนนเยอะ (สูงสุด 1,000/ข้อ)</span>
-                <button type="button" class="btn btn-ghost-danger admin-only-control" data-admin-scope="kahoot" id="btn-kahoot-reset-all" style="min-height: 30px; padding: 4px 10px; font-size: 11px;">🔄 รีเซ็ตคะแนนทั้งหมด</button>
+                <span class="meta-caption status-pill-waiting" id="mr-status-pill">🟡 รอเริ่มเกม • 2 ปุ่ม (เสมอ 1 ตา ➔ 3 ปุ่ม)</span>
+                <button type="button" class="btn btn-ghost-danger admin-only-control" data-admin-scope="kahoot" id="btn-mr-reset" style="min-height: 30px; padding: 4px 10px; font-size: 11px;">🔄 รีเซ็ตเกม</button>
               </div>
             </div>
 
-            <!-- Admin Control Panel for Kahoot -->
+            <!-- Host Control Panel for Minority Rule (uses existing kahoot scope password) -->
             <div class="wits-host-box admin-only-control" data-admin-scope="kahoot">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-                <strong style="font-size: 13px; color: var(--brand);">👑 แผงควบคุมเกม Kahoot (Host)</strong>
-                <button type="button" class="btn btn-secondary" id="btn-kahoot-toggle-editor" style="min-height: 30px; padding: 4px 10px; font-size: 11px;">➕ เพิ่ม/จัดการคลังคำถาม</button>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                <strong style="font-size: 13px; color: var(--brand);">👑 แผงควบคุมเกม Minority Rule (Host)</strong>
+                <span style="font-size: 11px; color: var(--muted);">ใช้รหัสผ่าน Host หลัก หรือรหัสเกม #3 (Minority Rule)</span>
               </div>
 
-              <!-- Question Bank Selector -->
-              <div style="margin-bottom: 10px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                  <span class="field-label" style="margin:0;">คลังคำถามทั้งหมด (แตะเพื่อเลือกข้อที่จะเล่น):</span>
-                  <button type="button" class="btn btn-secondary" id="btn-kahoot-toggle-bulk" style="min-height:26px;padding:2px 8px;font-size:11px;border-color:#a855f7;color:#e9d5ff;">📥 นำเข้าคำถามรวดเดียว</button>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                <div>
+                  <label class="field-label" for="mr-sec-select">เวลาตัดสินใจต่อรอบ (ไม่กด = สละสิทธิ์ตกรอบ)</label>
+                  <select id="mr-sec-select" class="select">
+                    <option value="5">5 วินาที</option>
+                    <option value="10" selected>10 วินาที (ค่าเริ่มต้น)</option>
+                    <option value="15">15 วินาที</option>
+                    <option value="20">20 วินาที</option>
+                    <option value="30">30 วินาที</option>
+                  </select>
                 </div>
-                <div id="kahoot-bulk-box" style="display:none;background:#070b14;border:1px dashed #a855f7;border-radius:10px;padding:10px;margin-bottom:8px;">
-                  <div style="font-size:11px;color:#e9d5ff;margin-bottom:6px;line-height:1.4;">
-                    รูปแบบต่อข้อ (คั่นด้วย <code>|</code>): <code>คำถาม | ตัวเลือกA | ตัวเลือกB | ตัวเลือกC | ตัวเลือกD | เฉลย(A-D หรือ 1-4) | วินาที(ไม่ใส่=15)</code>
-                  </div>
-                  <textarea id="kh-bulk-textarea" class="textarea" rows="4" style="font-size:13px;" placeholder="เช่น: เมืองหลวงของไทยคืออะไร? | เชียงใหม่ | ภูเก็ต | กรุงเทพฯ | ขอนแก่น | C | 15"></textarea>
-                  <p id="kh-bulk-error" class="error-msg">-</p>
-                  <div style="display:flex;gap:8px;margin-top:8px;">
-                    <button type="button" class="btn btn-secondary" id="btn-kahoot-cancel-bulk" style="min-height:34px;padding:6px 12px;font-size:12px;">ปิด</button>
-                    <button type="button" class="btn btn-primary" id="btn-kahoot-do-bulk" style="flex:1;min-height:34px;padding:6px 12px;font-size:12px;">📥 นำเข้าคำถามทั้งหมด</button>
-                  </div>
-                </div>
-                <div class="kahoot-q-list" id="kahoot-question-bank-list"></div>
-              </div>
-
-              <!-- Add / Edit Question Collapsible Form -->
-              <div id="kahoot-editor-box" style="display: none; background: #070b14; border: 1px dashed var(--brand); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
-                  <strong id="kh-editor-title" style="font-size: 12px; color: #fde68a;">✏️ เพิ่มคำถามใหม่เข้าคลัง</strong>
-                  <button type="button" class="btn btn-ghost-danger" id="btn-kahoot-cancel-edit" style="min-height: 26px; padding: 2px 8px; font-size: 11px;">✕ ยกเลิก</button>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                  <input type="text" id="kh-new-q" class="input" placeholder="พิมพ์คำถาม...">
-                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px;">
-                    <input type="text" id="kh-new-c0" class="input" placeholder="▲ ตัวเลือก A (สีแดง)">
-                    <input type="text" id="kh-new-c1" class="input" placeholder="◆ ตัวเลือก B (สีน้ำเงิน)">
-                    <input type="text" id="kh-new-c2" class="input" placeholder="● ตัวเลือก C (สีเหลือง)">
-                    <input type="text" id="kh-new-c3" class="input" placeholder="■ ตัวเลือก D (สีเขียว)">
-                  </div>
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <div>
-                      <label class="field-label" for="kh-new-ans">ข้อที่ถูก</label>
-                      <select id="kh-new-ans" class="select">
-                        <option value="0">▲ A (สีแดง)</option>
-                        <option value="1">◆ B (สีน้ำเงิน)</option>
-                        <option value="2">● C (สีเหลือง)</option>
-                        <option value="3">■ D (สีเขียว)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label class="field-label" for="kh-new-sec">เวลาตอบ (วินาที)</label>
-                      <select id="kh-new-sec" class="select">
-                        <option value="10">10 วินาที</option>
-                        <option value="15" selected>15 วินาที</option>
-                        <option value="20">20 วินาที</option>
-                        <option value="30">30 วินาที</option>
-                      </select>
-                    </div>
-                  </div>
-                  <p id="kh-editor-error" class="error-msg">กรุณากรอกคำถามและตัวเลือกให้ครบทั้ง 4 ข้อ</p>
-                  <button type="button" class="btn btn-primary" id="btn-kahoot-add-q">+ บันทึกคำถามเข้าคลัง</button>
+                <div>
+                  <label class="field-label" for="mr-prize-input">รางวัลผู้ชนะเกมนี้</label>
+                  <input type="text" id="mr-prize-input" class="input" value="รางวัลแชมป์ Minority Rule">
                 </div>
               </div>
 
-              <div style="margin-bottom: 10px;">
-                <label class="field-label" for="kahoot-prize-input">ของรางวัลสำหรับแชมป์ Kahoot</label>
-                <input type="text" id="kahoot-prize-input" class="input" placeholder="ระบุของรางวัลแชมป์..." value="รางวัลแชมป์ Kahoot ประจำปีใหม่">
+              <div style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; font-size: 11px; color: #e9d5ff; line-height: 1.5;">
+                <strong>กติกาอัตโนมัติ:</strong> รอบปกติ <strong>2 ปุ่ม (แดง/น้ำเงิน)</strong> ➔ เสมอ 1 ตาเปลี่ยนเป็น <strong>3 ปุ่ม (แดง/น้ำเงิน/เหลือง)</strong> ➔ เสมออีก <strong>คนกดช้าสุดตกรอบ 1 คน</strong> • ล็อกปุ่มไม่ให้ย้ายฝั่งใน <strong>1 วินาทีสุดท้าย</strong> • เหลือ <strong>2 คนสุดท้าย</strong> เป่ายิ้งฉุบสดๆ แล้ว Host กดเลือกผู้ชนะ!
               </div>
 
-              <!-- Auto-Run Settings -->
+              <!-- Auto-Run Settings for Minority Rule -->
               <div style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
                 <label class="checkbox-label" style="color: #e9d5ff; font-weight: 600;">
-                  <input type="checkbox" id="chk-kahoot-autorun" checked>
-                  🤖 รันข้อคำถามอัตโนมัติยาวๆ จนจบเกม (ไม่ต้องกดทีละข้อ)
+                  <input type="checkbox" id="chk-mr-autorun" checked>
+                  🤖 เริ่มรอบถัดไปอัตโนมัติ (ไม่ต้องกดเอง)
                 </label>
                 <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);">
-                  <span>พักโชว์เฉลย:</span>
-                  <select id="kahoot-autodelay-select" class="select" style="width: auto; min-height: 32px; padding: 4px 10px; font-size: 12px;">
-                    <option value="3">3 วินาที</option>
-                    <option value="5" selected>5 วินาที</option>
-                    <option value="8">8 วินาที</option>
-                    <option value="10">10 วินาที</option>
+                  <span>พักเฉลยก่อนเริ่มรอบถัดไป:</span>
+                  <select id="mr-autodelay-select" class="select" style="width: auto; min-height: 32px; padding: 4px 10px; font-size: 12px;">
+                    <option value="5">5 วินาที</option>
+                    <option value="10" selected>10 วินาที</option>
+                    <option value="15">15 วินาที</option>
+                    <option value="20">20 วินาที</option>
+                    <option value="30">30 วินาที</option>
                   </select>
                 </div>
               </div>
 
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" class="btn btn-primary" id="btn-kahoot-start-q" style="flex: 1;">🚀 เริ่มรันอัตโนมัติยาวๆ!</button>
-                <button type="button" class="btn btn-draw" id="btn-kahoot-reveal-q" style="display: none; flex: 1; font-size: 14px; padding: 9px 16px;">✨ เฉลยเลยตอนนี้!</button>
-                <button type="button" class="btn btn-secondary" id="btn-kahoot-next-q" style="display: none;">⏭️ ข้อถัดไป</button>
-                <button type="button" class="btn btn-ghost-danger" id="btn-kahoot-pause-auto" style="display: none; min-height: 44px; padding: 8px 14px; font-size: 13px;">⏸️ หยุดรันอัตโนมัติ</button>
-                <button type="button" class="btn btn-secondary" id="btn-kahoot-finish-award" style="border-color: var(--success); color: #a7f3d0;">🏆 ประกาศแชมป์ &amp; แจกรางวัล</button>
+                <button type="button" class="btn btn-primary" id="btn-mr-start" style="flex: 1;">🚀 เริ่มรอบที่ 1 (เปิดโหวต 2 ปุ่ม)!</button>
+                <button type="button" class="btn btn-draw" id="btn-mr-reveal" style="display: none; flex: 1; font-size: 14px; padding: 9px 16px;">✨ ปิดรับ &amp; เฉลยรอบนี้เลย!</button>
+                <button type="button" class="btn btn-primary" id="btn-mr-next" style="display: none; flex: 1;">⏭️ เริ่มรอบถัดไป!</button>
+                <button type="button" class="btn btn-ghost-danger" id="btn-mr-pause-auto" style="display: none; min-height: 44px; padding: 8px 14px; font-size: 13px;">⏸️ หยุดเริ่มรอบอัตโนมัติ</button>
               </div>
             </div>
 
-            <!-- Live Kahoot Stage (Both Admin & Participants) -->
-            <div id="kahoot-stage-container"></div>
+            <!-- Live Minority Rule Stage -->
+            <div id="mr-stage-container"></div>
           </div>
 
           <!-- View 5: Wits & Wagers Numeric Game (คลังคำถาม + ตั้งค่าวินาที + รันอัตโนมัติยาวๆ) -->
@@ -1632,40 +1589,24 @@
         prizeAlerts: [],
         kahootGame: {
           roundId: '',
-          phase: 'idle',
-          currentIdx: 0,
-          durationSec: 15,
+          phase: 'idle', // 'idle' | 'picking' | 'revealed' | 'final2' | 'finished'
+          roundNum: 0,
+          mode: 2, // 2 or 3 buttons
+          durationSec: 10,
           endsAt: 0,
-          autoNextEndsAt: 0,
-          awarded: false,
-          timeLeft: 15,
-          timeUp: false,
           autoRun: true,
-          autoDelaySec: 5,
-          prize: 'รางวัลแชมป์ Kahoot ประจำปีใหม่',
-          questions: [
-            {
-              q: 'ธีมงานเลี้ยงปีใหม่ของพวกเราปีนี้มีชื่อว่าอะไร?',
-              choices: ['I Love My (Dream) Job', 'Work Hard Play Harder', 'New Year New Boss', 'Dream Team 2027'],
-              answer: 0,
-              sec: 15
-            },
-            {
-              q: 'ข้อใดคือสกิลลับที่ชาวออฟฟิศทุกคนต้องมีติดตัว?',
-              choices: ['หลับตาในห้องประชุมได้', 'กด Alt+Tab ไวระดับแสง', 'ชงกาแฟโดยไม่ต้องมอง', 'ถูกทุกข้อ!'],
-              answer: 3,
-              sec: 15
-            },
-            {
-              q: 'ถ้าพรุ่งนี้ถูกหวยรางวัลที่ 1 สิ่งแรกที่คนส่วนใหญ่แอบคิดคืออะไร?',
-              choices: ['มาทำงานเช้ากว่าเดิม', 'ยื่นใบลาออกทันที', 'เลี้ยงหมูกระทะทั้งกอง', 'ปิดมือถือไปเที่ยวรอบโลก'],
-              answer: 2,
-              sec: 15
-            }
-          ],
-          answers: {},
-          scores: {},
-          lastRoundPoints: {}
+          autoDelaySec: 10,
+          autoNextEndsAt: 0,
+          timeLeft: 10,
+          timeUp: false,
+          prize: 'รางวัลแชมป์ Minority Rule',
+          awarded: false,
+          winnerId: '',
+          winnerName: '',
+          survivorIds: [],
+          eliminatedIds: [],
+          lastResult: null,
+          answers: {}
         },
         circularLoopId: '',
         circularLoopPath: [],
@@ -1821,8 +1762,12 @@
         if (!guestId) return false;
         const existed = state.guests.some(g => g.id === guestId);
         if (state.kahootGame.answers) delete state.kahootGame.answers[guestId];
-        if (state.kahootGame.scores) delete state.kahootGame.scores[guestId];
-        if (state.kahootGame.lastRoundPoints) delete state.kahootGame.lastRoundPoints[guestId];
+        if (Array.isArray(state.kahootGame.survivorIds)) {
+          state.kahootGame.survivorIds = state.kahootGame.survivorIds.filter(id => id !== guestId);
+        }
+        if (Array.isArray(state.kahootGame.eliminatedIds)) {
+          state.kahootGame.eliminatedIds = state.kahootGame.eliminatedIds.filter(id => id !== guestId);
+        }
         state.guests = state.guests.filter(g => g.id !== guestId);
         state.luckyDrawExclusions = state.luckyDrawExclusions.filter(id => id !== guestId);
         state.wheelManualExclusions = state.wheelManualExclusions.filter(id => id !== guestId);
@@ -1892,7 +1837,7 @@
       function getAdminLevelMeta(lvl) {
         if (lvl === 'super') return { badge: '👑 Host หลัก (คุมทุกเกม)', short: '👑 Host หลัก', tab: null };
         if (lvl === 'core') return { badge: '👑 Host เวทีกลาง (วงล้อ & แลกของขวัญ)', short: '👑 Host เวทีกลาง', tab: 'luckydraw' };
-        if (lvl === 'kahoot') return { badge: '⚡ Host เฉพาะ Kahoot', short: '⚡ Host Kahoot', tab: 'kahoot' };
+        if (lvl === 'kahoot') return { badge: '⚖️ Host เฉพาะ Minority Rule', short: '⚖️ Host เสียงน้อย', tab: 'kahoot' };
         if (lvl === 'wits') return { badge: '🔢 Host เฉพาะทายตัวเลข', short: '🔢 Host ทายตัวเลข', tab: 'witwager' };
         return { badge: '👑 Host', short: '👑 Host', tab: null };
       }
@@ -2198,18 +2143,15 @@
         }
         lines.push('');
 
-        lines.push('⚡ 3. สรุปคะแนนเกมควิซ Kahoot (Top 5):');
-        const khScores = state.guests
-          .map(g => ({ name: g.name, score: Number((state.kahootGame.scores || {})[g.id] || 0) }))
-          .sort((a, b) => b.score - a.score);
-        const topKh = khScores[0]?.score || 0;
-        if (topKh === 0) {
-          lines.push('   - ยังไม่มีคะแนนสะสม');
+        lines.push('⚖️ 3. สรุปผลเกม Minority Rule (เสียงข้างน้อยรอด):');
+        const mr = state.kahootGame || {};
+        if (mr.winnerName) {
+          lines.push(`   🥇 ผู้ชนะ: ${mr.winnerName} (${mr.prize || 'รางวัลแชมป์ Minority Rule'})`);
+        } else if (mr.phase === 'final2' && Array.isArray(mr.survivorIds) && mr.survivorIds.length === 2) {
+          const names = mr.survivorIds.map(id => state.guests.find(g => g.id === id)?.name).filter(Boolean).join(' vs ');
+          lines.push(`   ⚔️ คู่ชิงชนะเลิศ: ${names} (รอตัดสินเป่ายิ้งฉุบ)`);
         } else {
-          khScores.filter(c => c.score > 0).slice(0, 5).forEach((c, idx) => {
-            const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
-            lines.push(`   ${medal} ${c.name}: ${c.score.toLocaleString('th-TH')} คะแนน`);
-          });
+          lines.push('   - ยังไม่มีผู้ชนะ');
         }
         lines.push('');
         lines.push('👗 4. สรุปผลโหวตชุดเครื่องแต่งกาย:');
@@ -2549,7 +2491,7 @@
         if (!mySessionGuestId) return;
         askSafetyConfirm(
           'ออกจากงานปาร์ตี้?',
-          'หากออกตอนนี้ ชื่อของคุณ คะแนนสะสม Kahoot และสิทธิ์ในคิวแลกของขวัญจะถูกลบออกจากห้อง ต้องการออกใช่หรือไม่?',
+          'หากออกตอนนี้ ชื่อของคุณ สถานะในเกม Minority Rule และสิทธิ์ในคิวแลกของขวัญจะถูกลบออกจากห้อง ต้องการออกใช่หรือไม่?',
           () => {
             if (!mySessionGuestId) return;
             const gid = mySessionGuestId;
@@ -4636,118 +4578,111 @@
         `;
       }
 
-// === KAHOOT SPEED QUIZ ENGINE (4 CHOICES + SPEED SCORE + AUTO-RUN + LEADERBOARD) ===
-      const KAHOOT_SHAPES = ['▲', '◆', '●', '■'];
-      const KAHOOT_LETTERS = ['A', 'B', 'C', 'D'];
-      let kahootEditingIdx = null;
+// === MINORITY RULE ENGINE (2 ปุ่ม → เสมอ 1 ตาเปลี่ยน 3 ปุ่ม → เสมออีกคนกดช้าสุดออก 1 คน → เหลือ 2 คนเป่ายิ้งฉุบ) ===
+      const MR_CHOICES = [
+        { label: 'ฝั่ง A (สีแดง)', short: 'แดง', icon: '🔴', cls: 'kahoot-c0' },
+        { label: 'ฝั่ง B (สีน้ำเงิน)', short: 'น้ำเงิน', icon: '🔵', cls: 'kahoot-c1' },
+        { label: 'ฝั่ง C (สีเหลือง)', short: 'เหลือง', icon: '🟡', cls: 'kahoot-c2' }
+      ];
 
       function clearAllKahootTimers() {
         if (kahootTimerInterval) { clearInterval(kahootTimerInterval); kahootTimerInterval = null; }
         if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
       }
 
-      function getKahootEndsAtMs(kg) {
-        if (!kg) return 0;
-        if (typeof kg.endsAt === 'number' && kg.endsAt > 0) return kg.endsAt;
-        const rid = kg.roundId || 'kh_default';
-        const durMs = (Number(kg.durationSec) || 15) * 1000;
+      function getKahootEndsAtMs(mr) {
+        if (!mr) return 0;
+        if (typeof mr.endsAt === 'number' && mr.endsAt > 0) return mr.endsAt;
+        const rid = mr.roundId || 'mr_default';
+        const durMs = (Number(mr.durationSec) || 10) * 1000;
         if (!localKahootDeadlines[rid]) localKahootDeadlines[rid] = Date.now() + durMs;
         return localKahootDeadlines[rid];
       }
 
-      function getLocalKahootRemainingMs(kg) {
-        if (!kg || kg.phase !== 'asking') return 0;
-        if (kg.timeUp) return 0;
-        return Math.max(0, getKahootEndsAtMs(kg) - Date.now());
-      }
-
-      function getKahootAutoNextEndsAtMs(kg) {
-        if (!kg || kg.phase !== 'revealed' || !kg.autoRun) return 0;
-        if (typeof kg.autoNextEndsAt === 'number' && kg.autoNextEndsAt > 0) return kg.autoNextEndsAt;
-        const rid = (kg.roundId || 'kh_default') + '_next';
-        const delayMs = (Number(kg.autoDelaySec) || 5) * 1000;
-        if (!localKahootAutoNextDeadlines[rid]) localKahootAutoNextDeadlines[rid] = Date.now() + delayMs;
-        return localKahootAutoNextDeadlines[rid];
-      }
-
-      function getLocalKahootAutoNextRemainingMs(kg) {
-        if (!kg || kg.phase !== 'revealed' || !kg.autoRun) return 0;
-        return Math.max(0, getKahootAutoNextEndsAtMs(kg) - Date.now());
+      function getLocalKahootRemainingMs(mr) {
+        if (!mr || mr.phase !== 'picking' || mr.timeUp) return 0;
+        return Math.max(0, getKahootEndsAtMs(mr) - Date.now());
       }
 
       function ensureKahootCountdownLoop() {
-        if (kahootTimerInterval) { clearInterval(kahootTimerInterval); kahootTimerInterval = null; }
-        const kg = state.kahootGame;
-        if (kg.phase !== 'asking' || kg.timeUp) return;
-
-        getLocalKahootRemainingMs(kg);
+        clearAllKahootTimers();
+        const mr = state.kahootGame;
+        if (!mr || mr.phase !== 'picking' || mr.timeUp) return;
+        getLocalKahootRemainingMs(mr);
 
         kahootTimerInterval = setInterval(() => {
-          if (state.kahootGame.phase !== 'asking') {
-            clearInterval(kahootTimerInterval);
-            kahootTimerInterval = null;
+          const cur = state.kahootGame;
+          if (!cur || cur.phase !== 'picking') {
+            clearAllKahootTimers();
             return;
           }
-          const remMs = getLocalKahootRemainingMs(state.kahootGame);
+          const remMs = getLocalKahootRemainingMs(cur);
           const remSec = Math.ceil(remMs / 1000);
-          if (state.kahootGame.timeLeft !== remSec && remSec > 0) {
+          if (cur.timeLeft !== remSec && remSec > 0) {
             playCountdownTickSound(remSec <= 5);
           }
-          state.kahootGame.timeLeft = remSec;
-          const tc = document.getElementById('kahoot-timer-circle');
+          cur.timeLeft = remSec;
+          const tc = document.getElementById('mr-timer-circle');
           if (tc) {
             tc.textContent = String(remSec);
             tc.classList.toggle('urgent', remSec <= 5);
           }
-
+          if (remMs <= 1000) {
+            document.querySelectorAll('#mr-stage-container .kahoot-choice-btn').forEach(btn => {
+              btn.disabled = true;
+            });
+            const lockNotice = document.getElementById('mr-final-lock-banner');
+            if (lockNotice) lockNotice.style.display = 'block';
+          }
           if (remMs <= 0) {
-            clearInterval(kahootTimerInterval);
-            kahootTimerInterval = null;
-            state.kahootGame.timeUp = true;
-            state.kahootGame.timeLeft = 0;
-            if (canManageKahoot() && state.kahootGame.autoRun) {
-              revealKahootCurrentQuestion();
+            clearAllKahootTimers();
+            cur.timeUp = true;
+            cur.timeLeft = 0;
+            if (canManageKahoot()) {
+              revealMinorityRound();
             } else {
               renderKahootGame();
-              if (canManageKahoot()) syncAdminCore('kahoot_timeup');
             }
           }
         }, 200);
+      }
+
+      function getMrAutoNextEndsAtMs(mr) {
+        if (!mr || mr.phase !== 'revealed' || !mr.autoRun) return 0;
+        if (typeof mr.autoNextEndsAt === 'number' && mr.autoNextEndsAt > 0) return mr.autoNextEndsAt;
+        const rid = (mr.roundId || 'mr_default') + '_next';
+        const delayMs = (Number(mr.autoDelaySec) || 10) * 1000;
+        if (!localKahootAutoNextDeadlines[rid]) localKahootAutoNextDeadlines[rid] = Date.now() + delayMs;
+        return localKahootAutoNextDeadlines[rid];
+      }
+
+      function getLocalMrAutoNextRemainingMs(mr) {
+        if (!mr || mr.phase !== 'revealed' || !mr.autoRun) return 0;
+        return Math.max(0, getMrAutoNextEndsAtMs(mr) - Date.now());
       }
 
       function ensureKahootAutoNextLoop() {
         if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
-        const kg = state.kahootGame;
-        if (kg.phase !== 'revealed' || !kg.autoRun) return;
-
-        const nextKey = (kg.roundId || 'kh_default') + '_next';
-        if (!localKahootAutoNextDeadlines[nextKey]) {
-          localKahootAutoNextDeadlines[nextKey] = Date.now() + ((Number(kg.autoDelaySec) || 5) * 1000);
-        }
+        const mr = state.kahootGame;
+        if (!mr || mr.phase !== 'revealed' || !mr.autoRun) return;
+        getLocalMrAutoNextRemainingMs(mr);
 
         kahootAutoNextInterval = setInterval(() => {
-          const curKg = state.kahootGame;
-          if (curKg.phase !== 'revealed' || !curKg.autoRun) {
-            clearInterval(kahootAutoNextInterval);
-            kahootAutoNextInterval = null;
+          const cur = state.kahootGame;
+          if (!cur || cur.phase !== 'revealed' || !cur.autoRun) {
+            if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
             return;
           }
-          const remMs = getLocalKahootAutoNextRemainingMs(curKg);
+          const remMs = getLocalMrAutoNextRemainingMs(cur);
           const remSec = Math.ceil(remMs / 1000);
-          const secEl = document.getElementById('kahoot-autonext-sec');
+          const secEl = document.getElementById('mr-autonext-sec');
           if (secEl) secEl.textContent = String(remSec);
 
           if (remMs <= 0) {
-            clearInterval(kahootAutoNextInterval);
-            kahootAutoNextInterval = null;
-            if (canManageKahoot() && curKg.phase === 'revealed' && curKg.autoRun) {
-              if (curKg.currentIdx + 1 < curKg.questions.length) {
-                autoDismissWinnerModalForNextRound();
-                curKg.currentIdx++;
-                startKahootCurrentQuestion();
-              } else {
-                finishKahootAndAward();
-              }
+            if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
+            if (canManageKahoot() && cur.phase === 'revealed' && cur.autoRun) {
+              autoDismissWinnerModalForNextRound();
+              startMinorityRound(false);
             } else {
               renderKahootGame();
             }
@@ -4755,650 +4690,585 @@
         }, 200);
       }
 
-      function startKahootCurrentQuestion() {
+      function getMrAliveIds(mr) {
+        const guestIds = state.guests.map(g => g.id);
+        if (!mr || mr.phase === 'idle' || mr.roundNum === 0) {
+          const excluded = new Set(Array.isArray(mr?.eliminatedIds) ? mr.eliminatedIds : []);
+          return guestIds.filter(id => !excluded.has(id));
+        }
+        if (!Array.isArray(mr.survivorIds) || mr.survivorIds.length === 0) return [];
+        return mr.survivorIds.filter(id => guestIds.includes(id));
+      }
+
+      window.toggleMrSurvivor = function(guestId) {
+        if (!canManageKahoot()) return;
+        const mr = state.kahootGame;
+        if (!mr || (mr.phase !== 'idle' && mr.phase !== 'revealed')) return;
+        if (!state.guests.some(g => g.id === guestId)) return;
+
+        let alive = getMrAliveIds(mr);
+        let elim = Array.isArray(mr.eliminatedIds) ? [...mr.eliminatedIds] : [];
+
+        if (alive.includes(guestId)) {
+          alive = alive.filter(id => id !== guestId);
+          if (!elim.includes(guestId)) elim.push(guestId);
+        } else {
+          alive.push(guestId);
+          elim = elim.filter(id => id !== guestId);
+        }
+        mr.survivorIds = alive;
+        mr.eliminatedIds = elim;
+        if (mr.phase === 'revealed' && alive.length < 2) {
+          if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
+          mr.autoNextEndsAt = 0;
+        }
+        triggerHapticVibration(25);
+        renderKahootGame();
+        syncAdminCore('mr_survivor_toggled');
+      };
+
+      function startMinorityRound(isFirstRound) {
         if (!canManageKahoot()) return;
         clearAllKahootTimers();
-        const kg = state.kahootGame;
-        if (kg.phase === 'finished' && kg.currentIdx >= kg.questions.length - 1) {
-          kg.currentIdx = 0;
+        const mr = state.kahootGame;
+        const dur = Math.max(5, Math.min(60, Number(document.getElementById('mr-sec-select')?.value) || 10));
+        const prize = document.getElementById('mr-prize-input')?.value.trim() || 'รางวัลแชมป์ Minority Rule';
+        const chkAuto = document.getElementById('chk-mr-autorun');
+        const selDelay = document.getElementById('mr-autodelay-select');
+        if (chkAuto) mr.autoRun = Boolean(chkAuto.checked);
+        if (selDelay) mr.autoDelaySec = Math.max(3, Math.min(60, Number(selDelay.value) || 10));
+        mr.autoNextEndsAt = 0;
+
+        const restartingFromFinished = isFirstRound && mr.phase === 'finished';
+        let aliveIds = restartingFromFinished ? state.guests.map(g => g.id) : getMrAliveIds(mr);
+        if (aliveIds.length < 2) {
+          renderKahootGame();
+          return;
         }
-        const qObj = kg.questions[kg.currentIdx];
-        if (!qObj) return;
-        const dur = Number(qObj.sec) || 15;
-        const newRid = 'kh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-        const endsAtMs = Date.now() + (dur * 1000);
-        localKahootDeadlines[newRid] = endsAtMs;
+        if (aliveIds.length === 2 && !isFirstRound) {
+          mr.phase = 'final2';
+          mr.timeUp = true;
+          mr.timeLeft = 0;
+          renderKahootGame();
+          syncAdminCore('mr_final2');
+          return;
+        }
 
-        const chkAuto = document.getElementById('chk-kahoot-autorun');
-        const selDelay = document.getElementById('kahoot-autodelay-select');
-        if (chkAuto) kg.autoRun = chkAuto.checked;
-        if (selDelay) kg.autoDelaySec = Number(selDelay.value) || 5;
+        const rid = 'mr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        const endsAtMs = Date.now() + dur * 1000;
+        localKahootDeadlines[rid] = endsAtMs;
 
-        kg.roundId = newRid;
-        kg.phase = 'asking';
-        kg.durationSec = dur;
-        kg.endsAt = endsAtMs;
-        kg.autoNextEndsAt = 0;
-        kg.awarded = false;
-        kg.timeLeft = dur;
-        kg.timeUp = false;
-        kg.prize = document.getElementById('kahoot-prize-input').value.trim() || 'รางวัลแชมป์ Kahoot ประจำปีใหม่';
-        kg.answers = {};
-        kg.lastRoundPoints = {};
+        mr.roundId = rid;
+        mr.phase = 'picking';
+        mr.roundNum = isFirstRound ? 1 : (Number(mr.roundNum || 0) + 1);
+        mr.mode = isFirstRound ? 2 : (mr.mode === 3 ? 3 : 2);
+        mr.durationSec = dur;
+        mr.endsAt = endsAtMs;
+        mr.timeLeft = dur;
+        mr.timeUp = false;
+        mr.prize = prize;
+        mr.awarded = false;
+        mr.winnerId = '';
+        mr.winnerName = '';
+        mr.survivorIds = aliveIds;
+        if (restartingFromFinished) mr.eliminatedIds = [];
+        else if (isFirstRound) mr.eliminatedIds = state.guests.map(g => g.id).filter(id => !aliveIds.includes(id));
+        mr.lastResult = null;
+        mr.answers = {};
 
         fbMirror.kahootAnswers = {};
         fbWriteSubpath('kahootAnswers', null, 'DELETE');
+        triggerHapticVibration(40);
         renderKahootGame();
         ensureKahootCountdownLoop();
-        syncAdminCore('kahoot_start_q');
+        syncAdminCore('mr_round_started');
       }
 
-      function revealKahootCurrentQuestion() {
-        if (!canManageKahoot() || state.kahootGame.phase !== 'asking') return;
+      function revealMinorityRound() {
+        if (!canManageKahoot() || state.kahootGame.phase !== 'picking') return;
         clearAllKahootTimers();
-        const kg = state.kahootGame;
-        const qObj = kg.questions[kg.currentIdx];
-        if (!qObj) return;
-        const durMs = (kg.durationSec || 15) * 1000;
-        const roundEndMs = getKahootEndsAtMs(kg);
-        const newLastPts = {};
+        const mr = state.kahootGame;
+        const aliveIds = getMrAliveIds(mr);
+        const numChoices = mr.mode === 3 ? 3 : 2;
+        const buckets = Array.from({ length: numChoices }, () => []);
+        const noVoteIds = [];
 
-        state.guests.forEach(g => {
-          const ansObj = kg.answers[g.id];
-          if (ansObj && ansObj.roundId === kg.roundId && Number(ansObj.choice) === Number(qObj.answer)) {
-            const remAtSubmit = typeof ansObj.submittedAt === 'number' && ansObj.submittedAt > 0
-              ? Math.max(0, roundEndMs - ansObj.submittedAt)
-              : Number(ansObj.remMs || 0);
-            const ratio = Math.min(1, Math.max(0, remAtSubmit / durMs));
-            const pts = Math.round(500 + 500 * ratio);
-            newLastPts[g.id] = pts;
-            kg.scores[g.id] = Number(kg.scores[g.id] || 0) + pts;
+        aliveIds.forEach(gid => {
+          const ans = mr.answers[gid];
+          if (ans && ans.roundId === mr.roundId && Number.isInteger(Number(ans.choice)) && Number(ans.choice) >= 0 && Number(ans.choice) < numChoices) {
+            buckets[Number(ans.choice)].push({ id: gid, submittedAt: Number(ans.submittedAt) || 0 });
           } else {
-            newLastPts[g.id] = 0;
+            noVoteIds.push(gid);
           }
         });
 
-        kg.lastRoundPoints = newLastPts;
-        kg.phase = 'revealed';
-        kg.timeUp = true;
-        kg.timeLeft = 0;
+        const counts = buckets.map(b => b.length);
+        const nonZeroCounts = counts.filter(c => c > 0);
+        const votedCount = aliveIds.length - noVoteIds.length;
+        const prevElim = Array.isArray(mr.eliminatedIds) ? [...mr.eliminatedIds] : [];
+        const newElimIds = [];
+        let nextSurvivors = [...aliveIds];
+        let nextMode = 2;
+        let summaryTitle = '';
+        let summaryDetail = '';
+        let slowestOutId = '';
 
-        if (kg.autoRun) {
-          const nextKey = (kg.roundId || 'kh_default') + '_next';
-          const nextMs = Date.now() + ((Number(kg.autoDelaySec) || 5) * 1000);
-          localKahootAutoNextDeadlines[nextKey] = nextMs;
-          kg.autoNextEndsAt = nextMs;
+        if (votedCount === 0) {
+          summaryTitle = 'ไม่มีใครกดโหวตในรอบนี้!';
+          summaryDetail = 'ผู้รอดทุกคนยังอยู่ครบ กดเริ่มรอบถัดไปได้เลย';
+          nextMode = mr.mode;
+        } else if (nonZeroCounts.length === 1) {
+          // ทุกคนโหวตเหมือนกันหมด
+          nextSurvivors = aliveIds.filter(id => !noVoteIds.includes(id));
+          newElimIds.push(...noVoteIds);
+          if (nextSurvivors.length === 0) nextSurvivors = [...aliveIds];
+          summaryTitle = 'ทุกคนเลือกฝั่งเดียวกันหมด!';
+          summaryDetail = noVoteIds.length
+            ? `ผู้ไม่กดโหวต ${noVoteIds.length} คนตกรอบ ส่วนคนที่กดโหวตอยู่ต่อทั้งหมด`
+            : 'ไม่มีฝั่งเสียงข้างน้อย รอดทั้งหมดและเล่นต่อ!';
+          nextMode = mr.mode;
         } else {
-          kg.autoNextEndsAt = 0;
+          const minCount = Math.min(...nonZeroCounts);
+          const maxCount = Math.max(...nonZeroCounts);
+          const isAllEqual = (minCount === maxCount);
+
+          if (isAllEqual) {
+            if (mr.mode === 2) {
+              // 2 ปุ่มเสมอ 1 ตา -> รอบหน้าเปลี่ยนเป็น 3 ปุ่ม
+              nextSurvivors = aliveIds.filter(id => !noVoteIds.includes(id));
+              newElimIds.push(...noVoteIds);
+              nextMode = 3;
+              summaryTitle = `เสมอ! (${counts[0]} vs ${counts[1]})`;
+              summaryDetail = 'กติกา: เสมอ 1 ตา ➔ รอบถัดไปเปลี่ยนเป็นโหมด 3 ปุ่ม (แดง / น้ำเงิน / เหลือง)!';
+            } else {
+              // 3 ปุ่มยังเสมออีก -> คนกดช้าสุดตกรอบ 1 คน
+              const allVoted = buckets.flat().sort((a, b) => b.submittedAt - a.submittedAt);
+              const slowest = allVoted[0];
+              slowestOutId = slowest ? slowest.id : '';
+              newElimIds.push(...noVoteIds);
+              if (slowestOutId) newElimIds.push(slowestOutId);
+              nextSurvivors = aliveIds.filter(id => !newElimIds.includes(id));
+              nextMode = 2;
+              const slowName = state.guests.find(g => g.id === slowestOutId)?.name || '-';
+              summaryTitle = `3 ปุ่มยังเสมอ! (${counts.join(' / ')})`;
+              summaryDetail = `คนกดช้าสุดในรอบนี้คือ "${slowName}" ตกรอบ 1 คน!`;
+            }
+          } else {
+            // มีเสียงข้างน้อย/เสียงข้างมากชัดเจน: ตัดฝั่งที่เลือกมากสุด (หรือถ้า 3 ปุ่มให้เอาเฉพาะฝั่งที่มีคนน้อยกว่า minCount รอด? กรณี 2/3/5 -> 2 รอด 3 กับ 5 ตก, กรณี 3/3/4 -> 4 ตก 3 กับ 3 รอด)
+            const keepChoices = [];
+            const dropChoices = [];
+            counts.forEach((c, idx) => {
+              if (c === 0) return;
+              if (c === minCount) keepChoices.push(idx);
+              else dropChoices.push(idx);
+            });
+            nextSurvivors = [];
+            buckets.forEach((b, idx) => {
+              if (keepChoices.includes(idx)) b.forEach(item => nextSurvivors.push(item.id));
+              else b.forEach(item => newElimIds.push(item.id));
+            });
+            newElimIds.push(...noVoteIds);
+            nextMode = 2;
+            const winLabels = keepChoices.map(i => MR_CHOICES[i].short).join(' & ');
+            summaryTitle = `ฝั่งเสียงข้างน้อยรอด: ${winLabels}!`;
+            summaryDetail = `ผู้รอดชีวิตเหลือ ${nextSurvivors.length} คน (ตกรอบรอบนี้ ${newElimIds.length} คน)`;
+          }
         }
+
+        const elimSet = new Set([...prevElim, ...newElimIds]);
+        mr.eliminatedIds = Array.from(elimSet);
+        mr.survivorIds = nextSurvivors;
+        mr.mode = nextMode;
+        mr.timeUp = true;
+        mr.timeLeft = 0;
+        mr.lastResult = {
+          counts,
+          numChoices,
+          summaryTitle,
+          summaryDetail,
+          newElimIds,
+          noVoteIds,
+          slowestOutId,
+          bucketsByChoice: buckets.map(b => b.map(item => item.id))
+        };
 
         playRevealChimeSound();
         triggerGrandConfetti();
-        renderKahootGame();
-        if (kg.autoRun) ensureKahootAutoNextLoop();
-        syncAdminCore('kahoot_reveal_q');
-      }
 
-      function finishKahootAndAward() {
-        if (!canManageKahoot()) return;
-        clearAllKahootTimers();
-        const kg = state.kahootGame;
-        kg.autoNextEndsAt = 0;
-        if (kg.phase === 'finished' && kg.awarded) {
-          renderKahootGame();
-          return;
-        }
-        kg.prize = document.getElementById('kahoot-prize-input').value.trim() || 'รางวัลแชมป์ Kahoot ประจำปีใหม่';
-        const ranked = state.guests
-          .map(g => ({ id: g.id, name: g.name, score: Number((kg.scores || {})[g.id] || 0) }))
-          .sort((a, b) => b.score - a.score);
-        const topScore = ranked[0]?.score || 0;
-        if (topScore <= 0) {
-          kg.phase = 'finished';
-          kg.awarded = true;
-          renderKahootGame();
-          syncAdminCore('kahoot_finished');
-          return;
-        }
-        const champs = ranked.filter(r => r.score === topScore);
-        kg.phase = 'finished';
-        kg.awarded = true;
-        champs.forEach(w => {
+        if (nextSurvivors.length === 1) {
+          const wId = nextSurvivors[0];
+          const wName = state.guests.find(g => g.id === wId)?.name || 'ผู้ชนะ';
+          mr.phase = 'finished';
+          mr.autoNextEndsAt = 0;
+          mr.winnerId = wId;
+          mr.winnerName = wName;
+          mr.awarded = true;
           state.winners.unshift({
-            name: w.name,
-            prize: `${kg.prize} (${w.score.toLocaleString('th-TH')} คะแนน)`,
+            name: wName,
+            prize: `${mr.prize} (ผู้รอดชีวิตคนสุดท้าย รอบที่ ${mr.roundNum})`,
             timestamp: new Date().toLocaleTimeString('th-TH')
           });
-        });
-        triggerWinnerNotification(
-          champs.map(c => c.id),
-          champs.map(c => c.name).join(', '),
-          kg.prize,
-          'แชมป์ควิซตอบไว Kahoot'
-        );
-        renderWinners();
-        renderKahootGame();
-        syncAdminCore('kahoot_champion_awarded');
-      }
-
-      function resetKahootEditorForm() {
-        kahootEditingIdx = null;
-        const titleEl = document.getElementById('kh-editor-title');
-        const saveBtn = document.getElementById('btn-kahoot-add-q');
-        const err = document.getElementById('kh-editor-error');
-        if (titleEl) titleEl.textContent = '✏️ เพิ่มคำถามใหม่เข้าคลัง';
-        if (saveBtn) saveBtn.textContent = '+ บันทึกคำถามเข้าคลัง';
-        if (err) err.classList.remove('visible');
-        ['kh-new-q', 'kh-new-c0', 'kh-new-c1', 'kh-new-c2', 'kh-new-c3'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = '';
-        });
-        const ansEl = document.getElementById('kh-new-ans');
-        const secEl = document.getElementById('kh-new-sec');
-        if (ansEl) ansEl.value = '0';
-        if (secEl) secEl.value = '15';
-      }
-
-      document.getElementById('btn-kahoot-toggle-editor').addEventListener('click', () => {
-        const box = document.getElementById('kahoot-editor-box');
-        if (box.style.display === 'none') {
-          resetKahootEditorForm();
-          box.style.display = 'block';
-          document.getElementById('kh-new-q')?.focus();
+          triggerWinnerNotification(wId, wName, mr.prize, 'แชมป์ Minority Rule (เสียงข้างน้อยรอด)');
+          renderWinners();
+        } else if (nextSurvivors.length === 2) {
+          mr.phase = 'final2';
+          mr.autoNextEndsAt = 0;
         } else {
-          resetKahootEditorForm();
-          box.style.display = 'none';
+          mr.phase = 'revealed';
+          if (mr.autoRun) {
+            const nextKey = (mr.roundId || 'mr_default') + '_next';
+            const nextMs = Date.now() + ((Number(mr.autoDelaySec) || 10) * 1000);
+            localKahootAutoNextDeadlines[nextKey] = nextMs;
+            mr.autoNextEndsAt = nextMs;
+          } else {
+            mr.autoNextEndsAt = 0;
+          }
         }
-      });
 
-      document.getElementById('btn-kahoot-toggle-bulk').addEventListener('click', () => {
-        const bBox = document.getElementById('kahoot-bulk-box');
-        const err = document.getElementById('kh-bulk-error');
-        if (err) err.classList.remove('visible');
-        if (bBox) {
-          bBox.style.display = bBox.style.display === 'none' ? 'block' : 'none';
-          if (bBox.style.display === 'block') document.getElementById('kh-bulk-textarea')?.focus();
-        }
-      });
+        renderKahootGame();
+        if (mr.phase === 'revealed' && mr.autoRun) ensureKahootAutoNextLoop();
+        syncAdminCore('mr_round_revealed');
+      }
 
-      document.getElementById('btn-kahoot-cancel-bulk').addEventListener('click', () => {
-        const bBox = document.getElementById('kahoot-bulk-box');
-        if (bBox) bBox.style.display = 'none';
-      });
-
-      document.getElementById('btn-kahoot-do-bulk').addEventListener('click', () => {
-        if (!canManageKahoot()) return;
-        const ta = document.getElementById('kh-bulk-textarea');
-        const err = document.getElementById('kh-bulk-error');
-        const raw = (ta ? ta.value : '').trim();
-        if (!raw) {
-          if (err) { err.textContent = '❌ กรุณาวางข้อความคำถามอย่างน้อย 1 บรรทัด'; err.classList.add('visible'); }
+      window.submitMrChoice = function(choiceIdx) {
+        const mr = state.kahootGame;
+        const gid = state.deviceRole;
+        if (!mr || mr.phase !== 'picking' || mr.timeUp || !gid || isAnyAdmin() || gid === 'guest_unselected') return;
+        const aliveIds = getMrAliveIds(mr);
+        if (!aliveIds.includes(gid)) return;
+        const remMs = getLocalKahootRemainingMs(mr);
+        if (remMs <= 1000) {
+          if (remMs <= 0) mr.timeUp = true;
+          renderKahootGame();
           return;
         }
-        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        const added = [];
-        for (const line of lines) {
-          const parts = line.split('|').map(p => p.trim());
-          if (parts.length < 5) {
-            if (err) { err.textContent = `❌ รูปแบบไม่ครบ 5 ส่วน (คำถาม | A | B | C | D): "${line}"`; err.classList.add('visible'); }
-            return;
-          }
-          const qTxt = parts[0];
-          const choices = [parts[1], parts[2], parts[3], parts[4]];
-          if (!qTxt || choices.some(c => !c)) {
-            if (err) { err.textContent = `❌ คำถามหรือตัวเลือกห้ามว่าง: "${line}"`; err.classList.add('visible'); }
-            return;
-          }
-          let ansIdx = 0;
-          const ansRaw = (parts[5] || 'A').toUpperCase();
-          if (ansRaw === 'A' || ansRaw === '1' || ansRaw === '0') ansIdx = 0;
-          else if (ansRaw === 'B' || ansRaw === '2') ansIdx = 1;
-          else if (ansRaw === 'C' || ansRaw === '3') ansIdx = 2;
-          else if (ansRaw === 'D' || ansRaw === '4') ansIdx = 3;
-          const secVal = Math.max(5, Math.min(120, Number(parts[6]) || 15));
-          added.push({ q: qTxt, choices, answer: ansIdx, sec: secVal });
-        }
-        if (err) err.classList.remove('visible');
-        if (!Array.isArray(state.kahootGame.questions)) state.kahootGame.questions = [];
-        state.kahootGame.questions.push(...added);
-        if (state.kahootGame.phase === 'finished') state.kahootGame.phase = 'idle';
-        if (ta) ta.value = '';
-        const bBox = document.getElementById('kahoot-bulk-box');
-        if (bBox) bBox.style.display = 'none';
-        triggerHapticVibration(40);
+        const numChoices = mr.mode === 3 ? 3 : 2;
+        if (!Number.isInteger(choiceIdx) || choiceIdx < 0 || choiceIdx >= numChoices) return;
+        const payload = { choice: choiceIdx, submittedAt: Date.now(), roundId: mr.roundId };
+        if (!mr.answers || typeof mr.answers !== 'object') mr.answers = {};
+        mr.answers[gid] = payload;
+        triggerHapticVibration(35);
         renderKahootGame();
-        syncAdminCore('kahoot_q_bulk_added');
-      });
+        fbWriteSubpath(`kahootAnswers/${encodeURIComponent(gid)}`, payload, 'PUT');
+        broadcastLocalOnly('mr_choice_picked');
+      };
 
-      document.getElementById('btn-kahoot-cancel-edit').addEventListener('click', () => {
-        resetKahootEditorForm();
-        document.getElementById('kahoot-editor-box').style.display = 'none';
-      });
-
-      document.getElementById('chk-kahoot-autorun').addEventListener('change', (e) => {
+      window.awardMrFinalWinner = function(winnerId) {
         if (!canManageKahoot()) return;
-        state.kahootGame.autoRun = e.target.checked;
+        const mr = state.kahootGame;
+        if (mr.phase !== 'final2' || mr.awarded) return;
+        const w = state.guests.find(g => g.id === winnerId);
+        if (!w) return;
+        mr.phase = 'finished';
+        mr.winnerId = w.id;
+        mr.winnerName = w.name;
+        mr.awarded = true;
+        mr.prize = document.getElementById('mr-prize-input')?.value.trim() || mr.prize || 'รางวัลแชมป์ Minority Rule';
+        state.winners.unshift({
+          name: w.name,
+          prize: `${mr.prize} (ชนะรอบชิงเป่ายิ้งฉุบ)`,
+          timestamp: new Date().toLocaleTimeString('th-TH')
+        });
+        triggerWinnerNotification(w.id, w.name, mr.prize, 'แชมป์ Minority Rule (เสียงข้างน้อยรอด)');
+        playRevealChimeSound();
+        triggerGrandConfetti();
+        renderWinners();
+        renderKahootGame();
+        syncAdminCore('mr_final_winner_awarded');
+      };
+
+      document.getElementById('btn-mr-start')?.addEventListener('click', () => startMinorityRound(true));
+      document.getElementById('btn-mr-reveal')?.addEventListener('click', revealMinorityRound);
+      document.getElementById('btn-mr-next')?.addEventListener('click', () => startMinorityRound(false));
+      document.getElementById('mr-sec-select')?.addEventListener('change', (e) => {
+        if (!canManageKahoot()) return;
+        state.kahootGame.durationSec = Math.max(5, Math.min(60, Number(e.target.value) || 10));
+        syncAdminCore('mr_sec_changed');
+      });
+      document.getElementById('mr-prize-input')?.addEventListener('change', (e) => {
+        if (!canManageKahoot()) return;
+        state.kahootGame.prize = e.target.value.trim() || 'รางวัลแชมป์ Minority Rule';
+        syncAdminCore('mr_prize_changed');
+      });
+      document.getElementById('chk-mr-autorun')?.addEventListener('change', (e) => {
+        if (!canManageKahoot()) return;
+        state.kahootGame.autoRun = Boolean(e.target.checked);
         if (!state.kahootGame.autoRun) {
           if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
+          state.kahootGame.autoNextEndsAt = 0;
         } else if (state.kahootGame.phase === 'revealed') {
-          const nextKey = (state.kahootGame.roundId || 'kh_default') + '_next';
-          localKahootAutoNextDeadlines[nextKey] = Date.now() + ((Number(state.kahootGame.autoDelaySec) || 5) * 1000);
+          const nextKey = (state.kahootGame.roundId || 'mr_default') + '_next';
+          const nextMs = Date.now() + ((Number(state.kahootGame.autoDelaySec) || 10) * 1000);
+          localKahootAutoNextDeadlines[nextKey] = nextMs;
+          state.kahootGame.autoNextEndsAt = nextMs;
           ensureKahootAutoNextLoop();
         }
         renderKahootGame();
-        syncAdminCore('kahoot_autorun_toggled');
+        syncAdminCore('mr_autorun_toggled');
       });
-
-      document.getElementById('kahoot-autodelay-select').addEventListener('change', (e) => {
+      document.getElementById('mr-autodelay-select')?.addEventListener('change', (e) => {
         if (!canManageKahoot()) return;
-        state.kahootGame.autoDelaySec = Number(e.target.value) || 5;
-        syncAdminCore('kahoot_autodelay_changed');
+        state.kahootGame.autoDelaySec = Math.max(3, Math.min(60, Number(e.target.value) || 10));
+        syncAdminCore('mr_autodelay_changed');
       });
-
-      document.getElementById('kahoot-prize-input')?.addEventListener('change', (e) => {
-        if (!canManageKahoot()) return;
-        state.kahootGame.prize = e.target.value.trim() || 'รางวัลแชมป์ Kahoot ประจำปีใหม่';
-        syncAdminCore('kahoot_prize_changed');
-      });
-
-      document.getElementById('btn-kahoot-pause-auto').addEventListener('click', () => {
+      document.getElementById('btn-mr-pause-auto')?.addEventListener('click', () => {
         if (!canManageKahoot()) return;
         if (kahootAutoNextInterval) { clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null; }
         state.kahootGame.autoRun = false;
-        const chk = document.getElementById('chk-kahoot-autorun');
+        state.kahootGame.autoNextEndsAt = 0;
+        const chk = document.getElementById('chk-mr-autorun');
         if (chk) chk.checked = false;
         renderKahootGame();
-        syncAdminCore('kahoot_autorun_paused');
+        syncAdminCore('mr_autorun_paused');
       });
-
-      document.getElementById('btn-kahoot-add-q').addEventListener('click', () => {
+      document.getElementById('btn-mr-reset')?.addEventListener('click', () => {
         if (!canManageKahoot()) return;
-        const qTxt = document.getElementById('kh-new-q').value.trim();
-        const c0 = document.getElementById('kh-new-c0').value.trim();
-        const c1 = document.getElementById('kh-new-c1').value.trim();
-        const c2 = document.getElementById('kh-new-c2').value.trim();
-        const c3 = document.getElementById('kh-new-c3').value.trim();
-        const ans = Number(document.getElementById('kh-new-ans').value);
-        const sec = Number(document.getElementById('kh-new-sec').value) || 15;
-        const err = document.getElementById('kh-editor-error');
-        if (!qTxt || !c0 || !c1 || !c2 || !c3) {
-          err.classList.add('visible');
-          return;
-        }
-        err.classList.remove('visible');
-        if (!Array.isArray(state.kahootGame.questions)) state.kahootGame.questions = [];
-        const newObj = { q: qTxt, choices: [c0, c1, c2, c3], answer: ans, sec };
-
-        if (kahootEditingIdx !== null && kahootEditingIdx >= 0 && kahootEditingIdx < state.kahootGame.questions.length) {
-          state.kahootGame.questions[kahootEditingIdx] = newObj;
-          state.kahootGame.currentIdx = kahootEditingIdx;
-        } else {
-          state.kahootGame.questions.push(newObj);
-          state.kahootGame.currentIdx = state.kahootGame.questions.length - 1;
-        }
-        if (state.kahootGame.phase === 'finished') state.kahootGame.phase = 'idle';
-        resetKahootEditorForm();
-        document.getElementById('kahoot-editor-box').style.display = 'none';
-        triggerHapticVibration(40);
-        renderKahootGame();
-        syncAdminCore('kahoot_q_saved');
-      });
-
-      window.editKahootQuestion = function(ev, idx) {
-        ev.stopPropagation();
-        if (!canManageKahoot() || state.kahootGame.phase === 'asking') return;
-        const item = state.kahootGame.questions[idx];
-        if (!item) return;
-        kahootEditingIdx = idx;
-        document.getElementById('kh-editor-title').textContent = `✏️ แก้ไขคำถามข้อที่ ${idx + 1}`;
-        document.getElementById('btn-kahoot-add-q').textContent = '💾 บันทึกการแก้ไขข้อนี้';
-        document.getElementById('kh-new-q').value = item.q || '';
-        document.getElementById('kh-new-c0').value = (item.choices && item.choices[0]) || '';
-        document.getElementById('kh-new-c1').value = (item.choices && item.choices[1]) || '';
-        document.getElementById('kh-new-c2').value = (item.choices && item.choices[2]) || '';
-        document.getElementById('kh-new-c3').value = (item.choices && item.choices[3]) || '';
-        document.getElementById('kh-new-ans').value = String(item.answer ?? 0);
-        document.getElementById('kh-new-sec').value = String(item.sec || 15);
-        document.getElementById('kh-editor-error').classList.remove('visible');
-        const box = document.getElementById('kahoot-editor-box');
-        box.style.display = 'block';
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      };
-
-      window.moveKahootQuestion = function(ev, idx, dir) {
-        ev.stopPropagation();
-        if (!canManageKahoot() || state.kahootGame.phase === 'asking') return;
-        const targetIdx = idx + dir;
-        const list = state.kahootGame.questions;
-        if (targetIdx < 0 || targetIdx >= list.length) return;
-        const temp = list[idx];
-        list[idx] = list[targetIdx];
-        list[targetIdx] = temp;
-        if (state.kahootGame.currentIdx === idx) state.kahootGame.currentIdx = targetIdx;
-        else if (state.kahootGame.currentIdx === targetIdx) state.kahootGame.currentIdx = idx;
-        if (kahootEditingIdx === idx) kahootEditingIdx = targetIdx;
-        else if (kahootEditingIdx === targetIdx) kahootEditingIdx = idx;
-        triggerHapticVibration(25);
-        renderKahootGame();
-        syncAdminCore('kahoot_q_reordered');
-      };
-
-      window.selectKahootQuestion = function(idx) {
-        if (!canManageKahoot() || state.kahootGame.phase === 'asking') return;
-        if (idx >= 0 && idx < state.kahootGame.questions.length) {
+        askSafetyConfirm('รีเซ็ตเกม Minority Rule?', 'สถานะรอบและรายชื่อผู้ตกรอบทั้งหมดจะถูกรีเซ็ตเพื่อเริ่มเกมใหม่', () => {
           clearAllKahootTimers();
-          state.kahootGame.currentIdx = idx;
-          if (state.kahootGame.phase === 'revealed' || state.kahootGame.phase === 'finished') {
-            state.kahootGame.phase = 'idle';
-          }
-          renderKahootGame();
-          syncAdminCore('kahoot_q_selected');
-        }
-      };
-
-      window.deleteKahootQuestion = function(ev, idx) {
-        ev.stopPropagation();
-        if (!canManageKahoot() || state.kahootGame.phase === 'asking') return;
-        state.kahootGame.questions.splice(idx, 1);
-        if (kahootEditingIdx === idx) {
-          resetKahootEditorForm();
-          document.getElementById('kahoot-editor-box').style.display = 'none';
-        } else if (kahootEditingIdx !== null && kahootEditingIdx > idx) {
-          kahootEditingIdx--;
-        }
-        if (state.kahootGame.questions.length === 0) {
-          clearAllKahootTimers();
-          state.kahootGame.currentIdx = 0;
-          state.kahootGame.phase = 'idle';
-        } else if (state.kahootGame.currentIdx >= state.kahootGame.questions.length) {
-          state.kahootGame.currentIdx = Math.max(0, state.kahootGame.questions.length - 1);
-        }
-        renderKahootGame();
-        syncAdminCore('kahoot_q_deleted');
-      };
-
-      document.getElementById('btn-kahoot-start-q').addEventListener('click', startKahootCurrentQuestion);
-      document.getElementById('btn-kahoot-reveal-q').addEventListener('click', revealKahootCurrentQuestion);
-      document.getElementById('btn-kahoot-finish-award').addEventListener('click', finishKahootAndAward);
-
-      window.submitKahootChoice = function(choiceIdx) {
-        const kg = state.kahootGame;
-        const gid = state.deviceRole;
-        if (kg.phase !== 'asking' || kg.timeUp || !gid || isAnyAdmin() || gid === 'guest_unselected') return;
-        if (kg.answers[gid] && kg.answers[gid].roundId === kg.roundId) return;
-        const remMs = getLocalKahootRemainingMs(kg);
-        if (remMs <= 0) {
-          kg.timeUp = true;
-          renderKahootGame();
-          return;
-        }
-        const payload = { choice: choiceIdx, remMs, submittedAt: Date.now(), roundId: kg.roundId };
-        kg.answers[gid] = payload;
-        triggerHapticVibration(40);
-        renderKahootGame();
-        fbWriteSubpath(`kahootAnswers/${encodeURIComponent(gid)}`, payload, 'PUT');
-        broadcastLocalOnly('kahoot_answer');
-      };
-
-      document.getElementById('btn-kahoot-next-q').addEventListener('click', () => {
-        if (!canManageKahoot()) return;
-        clearAllKahootTimers();
-        const kg = state.kahootGame;
-        if (kg.currentIdx + 1 < kg.questions.length) {
-          kg.currentIdx++;
-        }
-        if (kg.autoRun) {
-          startKahootCurrentQuestion();
-        } else {
-          kg.phase = 'idle';
-          kg.timeUp = false;
-          renderKahootGame();
-          syncAdminCore('kahoot_next_q');
-        }
-      });
-
-      document.getElementById('btn-kahoot-reset-all').addEventListener('click', () => {
-        if (!canManageKahoot()) return;
-        askSafetyConfirm('รีเซ็ตคะแนนเกม Kahoot ทั้งหมด?', 'คะแนนสะสมของผู้เล่นทุกคนจะถูกล้างเป็น 0 เพื่อเริ่มเกมใหม่ (คลังคำถามยังอยู่ครบ)', () => {
-          clearAllKahootTimers();
-          state.kahootGame.roundId = '';
-          state.kahootGame.phase = 'idle';
-          state.kahootGame.currentIdx = 0;
-          state.kahootGame.endsAt = 0;
-          state.kahootGame.autoNextEndsAt = 0;
-          state.kahootGame.awarded = false;
-          state.kahootGame.timeUp = false;
-          state.kahootGame.answers = {};
-          state.kahootGame.scores = {};
-          state.kahootGame.lastRoundPoints = {};
+          state.kahootGame = {
+            roundId: '',
+            phase: 'idle',
+            roundNum: 0,
+            mode: 2,
+            durationSec: Number(document.getElementById('mr-sec-select')?.value) || 10,
+            endsAt: 0,
+            autoRun: Boolean(document.getElementById('chk-mr-autorun')?.checked),
+            autoDelaySec: Math.max(3, Math.min(60, Number(document.getElementById('mr-autodelay-select')?.value) || 10)),
+            autoNextEndsAt: 0,
+            timeLeft: Number(document.getElementById('mr-sec-select')?.value) || 10,
+            timeUp: false,
+            prize: document.getElementById('mr-prize-input')?.value.trim() || 'รางวัลแชมป์ Minority Rule',
+            awarded: false,
+            winnerId: '',
+            winnerName: '',
+            survivorIds: [],
+            eliminatedIds: [],
+            lastResult: null,
+            answers: {}
+          };
           fbMirror.kahootAnswers = {};
           fbWriteSubpath('kahootAnswers', null, 'DELETE');
           renderKahootGame();
-          syncAdminCore('kahoot_reset');
+          syncAdminCore('mr_reset');
         });
       });
 
-      function buildKahootLeaderboardHtml(kg, myId) {
-        const ranked = state.guests
-          .map(g => ({
-            id: g.id,
-            name: g.name,
-            score: Number((kg.scores || {})[g.id] || 0),
-            lastPts: Number((kg.lastRoundPoints || {})[g.id] || 0)
-          }))
-          .sort((a, b) => b.score - a.score);
-
-        if (!ranked.length) return '<div class="empty-state" style="margin-top:10px;">ยังไม่มีผู้เข้าร่วมออนไลน์</div>';
-        const hasAnyScore = ranked.some(r => r.score > 0);
-        if (!hasAnyScore && kg.phase === 'idle') return '';
-
-        const rows = ranked.slice(0, 10).map((r, i) => {
-          const medal = i === 0 && r.score > 0 ? '🥇' : (i === 1 && r.score > 0 ? '🥈' : (i === 2 && r.score > 0 ? '🥉' : `#${i + 1}`));
-          const plusTag = (kg.phase === 'revealed' && r.lastPts > 0)
-            ? ` <span style="color:var(--success);font-size:11px;font-weight:700;">(+${r.lastPts})</span>`
-            : '';
-          return `<div class="kahoot-lb-row${i === 0 && r.score > 0 ? ' is-top1' : ''}${r.id === myId ? ' is-me' : ''}">
-            <span style="font-weight:600;">${medal} ${escapeHtml(r.name)}${r.id === myId ? ' <small style="color:#38bdf8;">(คุณ)</small>' : ''}</span>
-            <span style="color:var(--brand);font-weight:800;">${r.score.toLocaleString('th-TH')} คะแนน${plusTag}</span>
-          </div>`;
-        }).join('');
-
-        return `<div style="margin-top:14px;">
-          <div class="meta-caption" style="font-weight:700;color:#fde68a;margin-bottom:6px;">🏆 ตารางคะแนนสะสม (Top 10):</div>
-          <div class="kahoot-lb-list">${rows}</div>
-        </div>`;
-      }
-
       function renderKahootGame() {
-        const kg = state.kahootGame;
+        const mr = state.kahootGame || { phase: 'idle', mode: 2, roundNum: 0, answers: {}, survivorIds: [], eliminatedIds: [] };
         const isAdmin = canManageKahoot();
-        const stage = document.getElementById('kahoot-stage-container');
+        const anyHostDevice = isAnyAdmin();
+        const stage = document.getElementById('mr-stage-container');
+        const statusPill = document.getElementById('mr-status-pill');
         if (!stage) return;
 
-        if (kg.phase === 'asking') {
-          const remMs = getLocalKahootRemainingMs(kg);
-          kg.timeLeft = Math.ceil(remMs / 1000);
-          if (remMs <= 0) kg.timeUp = true;
+        if (mr.phase === 'picking') {
+          const remMs = getLocalKahootRemainingMs(mr);
+          mr.timeLeft = Math.ceil(remMs / 1000);
+          if (remMs <= 0) mr.timeUp = true;
         }
 
-        // Render Admin Question Bank List & Button Visibility
+        const aliveIds = getMrAliveIds(mr);
+        if (statusPill) {
+          if (mr.phase === 'idle') {
+            statusPill.textContent = '🟡 รอเริ่มเกม • 2 ปุ่ม (เสมอ 1 ตา ➔ 3 ปุ่ม)';
+            setStatusTone(statusPill, 'status-pill-waiting');
+          } else if (mr.phase === 'picking') {
+            statusPill.textContent = `🟢 รอบที่ ${mr.roundNum} • โหมด ${mr.mode === 3 ? '3 ปุ่ม' : '2 ปุ่ม'} (ผู้รอด ${aliveIds.length} คน)`;
+            setStatusTone(statusPill, 'status-pill-active');
+          } else if (mr.phase === 'final2') {
+            statusPill.textContent = '⚔️ คู่ชิงชนะเลิศ 2 คนสุดท้าย!';
+            setStatusTone(statusPill, 'status-pill-waiting');
+          } else if (mr.phase === 'finished') {
+            statusPill.textContent = '🏆 จบเกมแล้ว';
+            setStatusTone(statusPill, 'status-pill-done');
+          } else {
+            statusPill.textContent = `📋 เฉลยรอบที่ ${mr.roundNum} • เหลือ ${aliveIds.length} คน`;
+            setStatusTone(statusPill, 'status-pill-info');
+          }
+        }
+
         if (isAdmin) {
-          const chkAuto = document.getElementById('chk-kahoot-autorun');
-          const selDelay = document.getElementById('kahoot-autodelay-select');
-          if (chkAuto) chkAuto.checked = Boolean(kg.autoRun);
-          if (selDelay && document.activeElement !== selDelay) selDelay.value = String(kg.autoDelaySec || 5);
+          const selSec = document.getElementById('mr-sec-select');
+          const inpPrize = document.getElementById('mr-prize-input');
+          const btnStart = document.getElementById('btn-mr-start');
+          const btnRev = document.getElementById('btn-mr-reveal');
+          const btnNext = document.getElementById('btn-mr-next');
+          if (selSec && document.activeElement !== selSec) selSec.value = String(mr.durationSec || 10);
+          if (inpPrize && document.activeElement !== inpPrize) inpPrize.value = mr.prize || 'รางวัลแชมป์ Minority Rule';
+          const chkAutoEl = document.getElementById('chk-mr-autorun');
+          const selDelayEl = document.getElementById('mr-autodelay-select');
+          const btnPauseAuto = document.getElementById('btn-mr-pause-auto');
+          if (chkAutoEl) chkAutoEl.checked = Boolean(mr.autoRun);
+          if (selDelayEl && document.activeElement !== selDelayEl) selDelayEl.value = String(mr.autoDelaySec || 10);
+          if (btnStart && btnRev && btnNext) {
+            btnStart.style.display = (mr.phase === 'idle' || mr.phase === 'finished') ? 'inline-flex' : 'none';
+            const readyCount = mr.phase === 'finished' ? state.guests.length : aliveIds.length;
+            btnStart.disabled = readyCount < 2;
+            btnStart.textContent = readyCount < 2 ? '⚠️ ต้องมีผู้เล่นพร้อมอย่างน้อย 2 คน' : (mr.phase === 'finished' ? '🚀 เริ่มเกมใหม่ (รอบที่ 1)!' : `🚀 เริ่มรอบที่ 1 (${aliveIds.length} คน • 2 ปุ่ม)!`);
+            btnRev.style.display = mr.phase === 'picking' ? 'inline-flex' : 'none';
+            btnNext.style.display = mr.phase === 'revealed' ? 'inline-flex' : 'none';
+            btnNext.disabled = aliveIds.length < 2;
+            btnNext.textContent = aliveIds.length < 2
+              ? '⚠️ ต้องมีผู้รอดอย่างน้อย 2 คน'
+              : (aliveIds.length === 2
+                ? '⚔️ เข้าสู่รอบชิง 2 คนสุดท้าย!'
+                : (mr.mode === 3
+                  ? `⏭️ เริ่มรอบที่ ${mr.roundNum + 1} (โหมด 3 ปุ่ม!)`
+                  : `⏭️ เริ่มรอบที่ ${mr.roundNum + 1} (โหมด 2 ปุ่ม)`));
+          }
+          if (btnPauseAuto) {
+            btnPauseAuto.style.display = (mr.autoRun && (mr.phase === 'picking' || mr.phase === 'revealed')) ? 'inline-flex' : 'none';
+          }
+        }
 
-          const qListEl = document.getElementById('kahoot-question-bank-list');
-          if (qListEl) {
-            if (!kg.questions.length) {
-              qListEl.innerHTML = '<div class="empty-state" style="padding:10px;font-size:12px;">ยังไม่มีข้อคำถามในคลัง กดปุ่ม <strong>➕ เพิ่ม/จัดการคลังคำถาม</strong> ด้านบนเพื่อสร้างคำถามได้เลย</div>';
-            } else {
-              qListEl.innerHTML = kg.questions.map((item, idx) => `
-                <div class="kahoot-q-item${idx === kg.currentIdx ? ' is-active' : ''}" onclick="selectKahootQuestion(${idx})">
-                  <div style="min-width:0;flex:1;">
-                    <strong style="color:${idx === kg.currentIdx ? '#fde68a' : '#fff'};">ข้อ ${idx + 1}:</strong> ${escapeHtml(item.q)}
-                    <span style="color:var(--muted);font-size:10px;"> (${item.sec || 15} วิ • ซ่อนเฉลย)</span>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-                    <button type="button" class="btn btn-secondary" title="เลื่อนขึ้น" style="min-height:24px;padding:2px 6px;font-size:10px;" ${idx === 0 || kg.phase === 'asking' ? 'disabled' : ''} onclick="moveKahootQuestion(event, ${idx}, -1)">▲</button>
-                    <button type="button" class="btn btn-secondary" title="เลื่อนลง" style="min-height:24px;padding:2px 6px;font-size:10px;" ${idx === kg.questions.length - 1 || kg.phase === 'asking' ? 'disabled' : ''} onclick="moveKahootQuestion(event, ${idx}, 1)">▼</button>
-                    <button type="button" class="btn btn-secondary" title="แก้ไขข้อนี้" style="min-height:24px;padding:2px 7px;font-size:10px;border-color:#60a5fa;color:#bae6fd;" ${kg.phase === 'asking' ? 'disabled' : ''} onclick="editKahootQuestion(event, ${idx})">✏️</button>
-                    <button type="button" class="btn btn-ghost-danger" title="ลบข้อนี้" style="min-height:24px;padding:2px 7px;font-size:10px;" ${kg.phase === 'asking' ? 'disabled' : ''} onclick="deleteKahootQuestion(event, ${idx})">✕</button>
-                  </div>
+        const buildMrRosterChipsHtml = () => {
+          if (!isAdmin || !state.guests.length) return '';
+          const chips = state.guests.map(g => {
+            const ok = aliveIds.includes(g.id);
+            return `<button type="button" class="wheel-exclude-chip${ok ? '' : ' is-excluded'}" onclick="toggleMrSurvivor('${escapeHtml(g.id)}')" title="${ok ? 'แตะเพื่อยกเว้น/คัดออกก่อนเริ่มรอบ' : 'แตะเพื่อคืนสิทธิ์กลับเข้าเกม'}">${ok ? '✅' : '🚫'} ${escapeHtml(g.name)}</button>`;
+          }).join('');
+          return `<div style="background:#0b1222;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;">
+            <div style="font-size:11px;font-weight:700;color:#fde68a;margin-bottom:6px;">👥 จัดการผู้เล่น (แตะชื่อเพื่อ ยกเว้น/คืนสิทธิ์ ก่อนเริ่มรอบ • พร้อมเล่น ${aliveIds.length}/${state.guests.length} คน):</div>
+            <div class="wheel-exclude-list">${chips}</div>
+          </div>`;
+        };
+
+        if (mr.phase === 'idle') {
+          stage.innerHTML = `<div class="empty-state">
+            <div style="font-size:38px;margin-bottom:6px;">⚖️🎭</div>
+            <strong style="color:#fff;">เกม Minority Rule (เสียงข้างน้อยรอด)</strong>
+            <p style="margin:6px 0 0;font-size:12px;line-height:1.5;">
+              ไม่ต้องมีคำถาม! ทุกคนเลือกปุ่มพร้อมกัน — <strong>ฝั่งที่คนเลือกน้อยกว่าได้ไปต่อ</strong><br>
+              ถ้าเสมอ 1 ตาจะเปลี่ยนเป็น <strong>3 ปุ่ม</strong> • ถ้ายังเสมออีก <strong>คนกดช้าสุดตกรอบ 1 คน</strong><br>
+              ล็อกปุ่มไม่ให้ย้ายฝั่งใน <strong>1 วินาทีสุดท้าย</strong> • เหลือ 2 คนสุดท้ายไปตัดสินด้วย <strong>เป่ายิ้งฉุบสดๆ!</strong>
+            </p>
+          </div>${buildMrRosterChipsHtml()}`;
+          return;
+        }
+
+        const myId = (!anyHostDevice && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
+        const isAlive = Boolean(myId && aliveIds.includes(myId));
+        const myAns = (myId && mr.answers && mr.answers[myId]?.roundId === mr.roundId) ? mr.answers[myId] : null;
+        const numChoices = mr.mode === 3 ? 3 : 2;
+        const votedCount = aliveIds.filter(id => mr.answers && mr.answers[id]?.roundId === mr.roundId).length;
+
+        const buildResultHtml = (res) => {
+          if (!res) return '';
+          const cols = (res.numChoices || 2) === 3 ? 3 : 2;
+          const bars = Array.from({ length: cols }, (_, i) => {
+            const c = (res.counts || [])[i] || 0;
+            const ch = MR_CHOICES[i];
+            const names = ((res.bucketsByChoice || [])[i] || []).map(id => state.guests.find(g => g.id === id)?.name || '-').join(', ');
+            return `<div class="kahoot-lb-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+              <div style="width:100%;display:flex;justify-content:space-between;font-weight:700;">
+                <span>${ch.icon} ${ch.label}</span>
+                <span style="color:var(--brand);">${c} คน</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">${names ? escapeHtml(names) : 'ไม่มีคนเลือก'}</div>
+            </div>`;
+          }).join('') + (Array.isArray(res.noVoteIds) && res.noVoteIds.length
+            ? `<div class="kahoot-lb-row" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:var(--danger);background:rgba(244,63,94,0.12);">
+                <div style="width:100%;display:flex;justify-content:space-between;font-weight:700;color:#fda4af;">
+                  <span>⌛ สละสิทธิ์ (ไม่ทันเวลา / ไม่ได้กด)</span>
+                  <span>${res.noVoteIds.length} คน</span>
                 </div>
-              `).join('');
-            }
-          }
+                <div style="font-size:11px;color:#fecdd3;">${escapeHtml(res.noVoteIds.map(id => state.guests.find(g => g.id === id)?.name || '-').join(', '))}</div>
+              </div>`
+            : '');
+          return `<div class="wits-question-banner" style="border-color:var(--brand);margin-bottom:10px;">
+            <h3 style="margin:0 0 4px;font-size:18px;color:#fde68a;">${escapeHtml(res.summaryTitle || '')}</h3>
+            <p style="margin:0;font-size:12px;color:#cbd5e1;">${escapeHtml(res.summaryDetail || '')}</p>
+          </div><div class="kahoot-lb-list" style="margin-bottom:10px;">${bars}</div>`;
+        };
 
-          const btnStart = document.getElementById('btn-kahoot-start-q');
-          const btnRev = document.getElementById('btn-kahoot-reveal-q');
-          const btnNext = document.getElementById('btn-kahoot-next-q');
-          const btnPause = document.getElementById('btn-kahoot-pause-auto');
-          const btnFinishKh = document.getElementById('btn-kahoot-finish-award');
-          if (btnFinishKh) {
-            btnFinishKh.disabled = Boolean(kg.phase === 'finished' && kg.awarded);
-            btnFinishKh.textContent = (kg.phase === 'finished' && kg.awarded)
-              ? '✅ ประกาศแชมป์แล้ว'
-              : '🏆 ประกาศแชมป์ & แจกรางวัล';
-          }
-          if (btnStart && btnRev && btnNext && btnPause) {
-            const hasQs = kg.questions.length > 0;
-            const startFrom = (kg.phase === 'finished' && kg.currentIdx >= kg.questions.length - 1) ? 1 : (kg.currentIdx + 1);
-            btnStart.textContent = !hasQs
-              ? '⚠️ กรุณาเพิ่มคำถามก่อนเริ่ม'
-              : (kg.autoRun
-                ? `🚀 เริ่มรันอัตโนมัติยาวๆ (ข้อ ${startFrom} ➔ ${kg.questions.length})!`
-                : `📢 เริ่มคำถามข้อที่ ${startFrom}!`);
-            btnStart.disabled = !hasQs;
-            btnStart.style.display = (kg.phase === 'idle' || kg.phase === 'finished') ? 'inline-flex' : 'none';
-            btnRev.style.display = kg.phase === 'asking' ? 'inline-flex' : 'none';
-            btnNext.style.display = (kg.phase === 'revealed' && kg.currentIdx + 1 < kg.questions.length) ? 'inline-flex' : 'none';
-            btnPause.style.display = (kg.autoRun && (kg.phase === 'asking' || kg.phase === 'revealed')) ? 'inline-flex' : 'none';
-          }
-        }
-
-        const qObj = kg.questions[kg.currentIdx];
-        const totalGuests = state.guests.length;
-        const ansCount = state.guests.filter(g => kg.answers[g.id] && kg.answers[g.id].roundId === kg.roundId).length;
-        const lbHtml = buildKahootLeaderboardHtml(kg, state.deviceRole);
-
-        if (kg.phase === 'finished') {
-          const ranked = state.guests
-            .map(g => ({ id: g.id, name: g.name, score: Number((kg.scores || {})[g.id] || 0) }))
-            .sort((a, b) => b.score - a.score);
-          const topScore = ranked[0]?.score || 0;
-          const champs = topScore > 0 ? ranked.filter(r => r.score === topScore) : [];
-          stage.innerHTML = `
-            <div class="wits-question-banner" style="border-color:var(--brand);background:radial-gradient(circle at 50% 0%, rgba(245,158,11,0.28), rgba(16,185,129,0.14));">
-              <div style="font-size:44px;line-height:1.1;">🏆⚡🎉</div>
-              <h3 style="margin:6px 0 4px;font-size:20px;color:#fde68a;">สรุปแชมป์ควิซ Kahoot!</h3>
-              <p style="margin:0;font-size:14px;color:#fff;">
-                ${champs.length ? `ผู้ชนะเลิศ: <strong style="color:var(--brand);font-size:17px;">${escapeHtml(champs.map(c => c.name).join(', '))}</strong> (${topScore.toLocaleString('th-TH')} คะแนน)` : 'ยังไม่มีผู้ทำคะแนนในรอบนี้'}
-              </p>
-              <div style="margin-top:6px;font-size:12px;color:#a7f3d0;">🎁 รางวัล: ${escapeHtml(kg.prize)}</div>
-            </div>
-            ${lbHtml}`;
+        if (mr.phase === 'finished') {
+          stage.innerHTML = `<div class="wits-question-banner" style="border-color:var(--brand);background:radial-gradient(circle at 50% 0%, rgba(245,158,11,0.28), rgba(16,185,129,0.16));">
+            <div style="font-size:44px;line-height:1.1;">🏆⚖️🎉</div>
+            <h3 style="margin:6px 0 4px;font-size:20px;color:#fde68a;">แชมป์ Minority Rule: ${escapeHtml(mr.winnerName || '-')}!</h3>
+            <p style="margin:0;font-size:13px;color:#a7f3d0;">🎁 ได้รับรางวัล: ${escapeHtml(mr.prize || 'รางวัลแชมป์ Minority Rule')}</p>
+          </div>${buildResultHtml(mr.lastResult)}`;
           return;
         }
 
-        if (kg.phase === 'idle' || !qObj) {
-          stage.innerHTML = `
-            <div class="empty-state">
-              <div style="font-size:36px;margin-bottom:6px;">⚡🎮</div>
-              <strong style="color:#fff;">${isAdmin ? (kg.questions.length ? `พร้อมปล่อยคำถามข้อที่ ${kg.currentIdx + 1} / ${kg.questions.length}${kg.autoRun ? ' (โหมดรันอัตโนมัติยาวๆ)' : ''}` : 'คลังคำถามว่างอยู่ (สามารถเพิ่มคำถามใหม่ด้านบนได้ทันที)') : (isAnyAdmin() ? 'คุณอยู่ในโหมด Host (ไม่มีสิทธิ์คุมเกม Kahoot • ดูภาพรวมได้อย่างเดียว)' : 'รอผู้จัดงาน (Host) กดปล่อยคำถาม Kahoot')}</strong>
-              <p style="margin:4px 0 0;font-size:12px;">${isAdmin && qObj ? `คำถามเริ่มต้น: "${escapeHtml(qObj.q)}"` : 'เตรียมนิ้วให้พร้อม! ยิ่งตอบถูกและตอบไว ยิ่งได้คะแนนเยอะ!'}</p>
-            </div>
-            ${lbHtml}`;
+        if (mr.phase === 'final2') {
+          const pair = aliveIds.slice(0, 2).map(id => state.guests.find(g => g.id === id)).filter(Boolean);
+          const pickBtns = isAdmin ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+            ${pair.map(p => `<button type="button" class="btn btn-primary" onclick="awardMrFinalWinner('${escapeHtml(p.id)}')">🏆 ${escapeHtml(p.name)} ชนะ!</button>`).join('')}
+          </div>` : '<p style="margin:8px 0 0;font-size:12px;color:#cbd5e1;">ให้คู่ชิงเป่ายิ้งฉุบตัดสินกันสดๆ แล้วรอ Host กดบันทึกผู้ชนะ</p>';
+          stage.innerHTML = `${buildResultHtml(mr.lastResult)}
+            <div class="wits-question-banner" style="border-color:var(--brand);">
+              <div style="font-size:40px;line-height:1.1;">⚔️🪨📄✂️</div>
+              <h3 style="margin:6px 0 4px;font-size:20px;color:#fde68a;">คู่ชิงชนะเลิศ 2 คนสุดท้าย!</h3>
+              <div style="font-size:18px;font-weight:800;color:#fff;">${pair.map(p => escapeHtml(p.name)).join('  vs  ')}</div>
+              ${pickBtns}
+            </div>`;
           return;
         }
 
-        const anyHostDevice = isAnyAdmin();
-        const activePlayerId = (!anyHostDevice && state.deviceRole && state.deviceRole !== 'guest_unselected') ? state.deviceRole : null;
-        const myAnsObj = (!anyHostDevice && activePlayerId && kg.answers[activePlayerId]?.roundId === kg.roundId)
-          ? kg.answers[activePlayerId]
-          : null;
+        if (mr.phase === 'revealed') {
+          const aliveNames = aliveIds.map(id => state.guests.find(g => g.id === id)?.name).filter(Boolean).join(', ');
+          const myStatus = myId ? (isAlive
+            ? '<div style="background:rgba(16,185,129,0.16);border:1px solid var(--success);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#a7f3d0;font-weight:700;">✅ คุณรอดชีวิต! เตรียมลุยรอบถัดไป</div>'
+            : '<div style="background:rgba(244,63,94,0.14);border:1px solid var(--danger);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#fda4af;font-weight:700;">💀 คุณตกรอบแล้ว — อยู่เป็นกองเชียร์และบิ๊วเพื่อนต่อได้เลย!</div>') : '';
+          const autoNextBanner = mr.autoRun
+            ? `<div style="background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.45);border-radius:10px;padding:8px 12px;text-align:center;font-size:12px;color:#e9d5ff;margin-bottom:10px;font-weight:600;">🤖 กำลังเริ่มรอบที่ ${mr.roundNum + 1} (${mr.mode === 3 ? 'โหมด 3 ปุ่ม!' : 'โหมด 2 ปุ่ม'}) อัตโนมัติในอีก <strong id="mr-autonext-sec" style="color:#fde68a;font-size:14px;">${Math.ceil(getLocalMrAutoNextRemainingMs(mr) / 1000)}</strong> วินาที...</div>`
+            : '';
+          stage.innerHTML = `${autoNextBanner}${myStatus}${buildResultHtml(mr.lastResult)}
+            <div style="background:#0b1222;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;">
+              <strong style="color:var(--brand);">ผู้รอดชีวิต (${aliveIds.length} คน):</strong> ${escapeHtml(aliveNames || '-')}
+            </div>${buildMrRosterChipsHtml()}`;
+          return;
+        }
 
-        // Count how many chose each option (shown on reveal)
-        const choiceCounts = [0, 0, 0, 0];
-        state.guests.forEach(g => {
-          const a = kg.answers[g.id];
-          if (a && a.roundId === kg.roundId && a.choice >= 0 && a.choice <= 3) choiceCounts[a.choice]++;
-        });
-
-        const choicesHtml = qObj.choices.map((cText, idx) => {
-          let cls = `kahoot-choice-btn kahoot-c${idx}`;
-          let disabledAttr = '';
-          let rightMeta = '';
-
-          if (kg.phase === 'asking') {
-            if (anyHostDevice || !activePlayerId || myAnsObj || kg.timeUp) {
-              disabledAttr = 'disabled';
-            }
-            if (myAnsObj) {
-              if (myAnsObj.choice === idx) cls += ' is-selected';
-              else cls += ' is-dimmed';
-            } else if (kg.timeUp && !isAdmin) {
-              cls += ' is-dimmed';
-            }
-          } else if (kg.phase === 'revealed') {
-            disabledAttr = 'disabled';
-            if (idx === Number(qObj.answer)) cls += ' is-correct';
-            else cls += ' is-dimmed';
-            if (myAnsObj && myAnsObj.choice === idx) cls += ' is-selected';
-            rightMeta = `<span style="margin-left:auto;font-size:12px;background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:99px;">${idx === Number(qObj.answer) ? '✅ ' : ''}${choiceCounts[idx]} คน</span>`;
-          }
-
-          return `<button type="button" class="${cls}" ${disabledAttr} onclick="submitKahootChoice(${idx})">
-            <span class="kahoot-shape">${KAHOOT_SHAPES[idx]}</span>
-            <span style="flex:1;line-height:1.25;">${escapeHtml(cText)}</span>
-            ${rightMeta}
+        // Phase: 'picking'
+        const isFinalLock = getLocalKahootRemainingMs(mr) <= 1000;
+        const choicesHtml = MR_CHOICES.slice(0, numChoices).map((ch, idx) => {
+          const isPicked = Boolean(myAns && Number(myAns.choice) === idx);
+          const disabledAttr = (anyHostDevice || !isAlive || mr.timeUp || isFinalLock) ? 'disabled' : '';
+          const cls = `kahoot-choice-btn ${ch.cls}${isPicked ? ' is-selected' : (myAns ? ' is-dimmed' : '')}`;
+          return `<button type="button" class="${cls}" ${disabledAttr} onclick="submitMrChoice(${idx})">
+            <span class="kahoot-shape">${ch.icon}</span>
+            <span style="flex:1;">${ch.label}${isPicked ? ' (เลือกอยู่)' : ''}</span>
           </button>`;
         }).join('');
 
-        let personalBanner = '';
-        if (!anyHostDevice && activePlayerId) {
-          if (kg.phase === 'asking') {
-            if (myAnsObj) {
-              personalBanner = `<div style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;border-radius:10px;padding:10px;text-align:center;font-size:13px;color:#bae6fd;margin-bottom:10px;">✅ <strong>ส่งคำตอบแล้ว!</strong> (เลือกข้อ ${KAHOOT_LETTERS[myAnsObj.choice]}) รอลุ้นเฉลยพร้อมกัน...</div>`;
-            } else if (kg.timeUp) {
-              personalBanner = `<div style="background:rgba(244,63,94,0.16);border:1px solid var(--danger);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:#fda4af;margin-bottom:10px;">⌛ <strong>หมดเวลาแล้ว!</strong> คุณไม่ได้ตอบในข้อนี้</div>`;
-            }
-          } else if (kg.phase === 'revealed') {
-            const pts = Number((kg.lastRoundPoints || {})[activePlayerId] || 0);
-            if (pts > 0) {
-              personalBanner = `<div style="background:rgba(16,185,129,0.18);border:1px solid var(--success);border-radius:10px;padding:10px;text-align:center;font-size:14px;color:#a7f3d0;margin-bottom:10px;font-weight:700;">🎉 ตอบถูกต้อง! รับไป +${pts.toLocaleString('th-TH')} คะแนน!</div>`;
-            } else {
-              personalBanner = `<div style="background:rgba(244,63,94,0.14);border:1px solid var(--danger);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:#fda4af;margin-bottom:10px;">😅 ${myAnsObj ? 'เสียดาย ตอบผิด!' : 'ไม่ได้ตอบข้อนี้'} (+0 คะแนน)</div>`;
-            }
-          }
+        let infoBanner = '';
+        if (anyHostDevice) {
+          infoBanner = `<div style="background:#0b1222;border:1px solid var(--border);border-radius:10px;padding:8px 12px;text-align:center;font-size:12px;margin-bottom:10px;">👑 โหมด Host • ผู้รอดชีวิตกำลังกดเลือก (ล็อกปุ่มใน 1 วินาทีสุดท้าย)</div>`;
+        } else if (!isAlive) {
+          infoBanner = `<div style="background:rgba(244,63,94,0.14);border:1px solid var(--danger);border-radius:10px;padding:8px 12px;text-align:center;font-size:12px;color:#fda4af;margin-bottom:10px;">👀 <strong>โหมดผู้ชม:</strong> คุณตกรอบไปแล้ว คอยดูและบิ๊วเพื่อนได้เลย!</div>`;
+        } else if (myAns && MR_CHOICES[Number(myAns.choice)]) {
+          const pickedCh = MR_CHOICES[Number(myAns.choice)];
+          infoBanner = `<div style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;border-radius:10px;padding:8px 12px;text-align:center;font-size:12px;color:#bae6fd;margin-bottom:10px;">✅ คุณเลือก <strong>${pickedCh.icon} ${pickedCh.short}</strong> (${isFinalLock ? 'ล็อกคำตอบแล้ว!' : 'เปลี่ยนฝั่งได้ก่อน 1 วิสุดท้าย'})</div>`;
         }
 
-        let autoNextBanner = '';
-        if (kg.phase === 'revealed' && kg.autoRun) {
-          const nextRemSec = Math.ceil(getLocalKahootAutoNextRemainingMs(kg) / 1000);
-          const isLastQ = kg.currentIdx + 1 >= kg.questions.length;
-          autoNextBanner = `<div style="background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.45);border-radius:10px;padding:8px 12px;text-align:center;font-size:12px;color:#e9d5ff;margin-bottom:10px;font-weight:600;">
-            🤖 ${isLastQ ? 'กำลังประกาศผลแชมป์อัตโนมัติ' : `กำลังไปคำถามข้อที่ ${kg.currentIdx + 2} อัตโนมัติ`} ในอีก <strong id="kahoot-autonext-sec" style="color:#fde68a;font-size:14px;">${nextRemSec}</strong> วินาที...
-          </div>`;
-        }
+        const showLiveStatusGrid = isAdmin || (!anyHostDevice && myId && !isAlive);
+        const hostLiveStatusGrid = showLiveStatusGrid
+          ? `<div style="margin-top:12px;">
+              <div class="meta-caption" style="font-weight:700;color:#fde68a;margin-bottom:6px;">${isAdmin ? '📋 สถานะผู้รอดชีวิต' : '📣 รายชื่อเพื่อนที่ยังลุ้นอยู่'} (${votedCount} / ${aliveIds.length} คน):</div>
+              <div class="wits-status-grid">${aliveIds.map(id => {
+                const gName = state.guests.find(g => g.id === id)?.name || '-';
+                const hasVoted = Boolean(mr.answers && mr.answers[id]?.roundId === mr.roundId);
+                return `<div class="wits-status-pill"><span>${escapeHtml(gName)}</span><span>${hasVoted ? '<span style="color:#38bdf8;">✅ กดแล้ว</span>' : '<span style="color:#fde68a;">⏳ ยังไม่กด</span>'}</span></div>`;
+              }).join('')}</div>
+            </div>`
+          : '';
 
-        stage.innerHTML = `
-          <div class="wits-question-banner">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-              <span class="slot-prize-badge" style="margin:0;">⚡ ข้อที่ ${kg.currentIdx + 1} / ${kg.questions.length}${kg.autoRun ? ' • 🤖 Auto' : ''}</span>
+        stage.innerHTML = `<div class="wits-question-banner">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <span class="slot-prize-badge" style="margin:0;">⚖️ รอบที่ ${mr.roundNum} • โหมด ${numChoices} ปุ่ม${numChoices === 3 ? ' (แก้ทางเสมอ!)' : ''}</span>
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:12px;color:#fde68a;font-weight:700;">${kg.phase === 'revealed' ? 'เฉลยแล้ว' : (kg.timeUp ? 'หมดเวลา!' : 'เวลาที่เหลือ:')}</span>
-                <div class="game-timer-circle${kg.timeUp || kg.timeLeft <= 5 ? ' urgent' : ''}" id="kahoot-timer-circle">${kg.phase === 'revealed' ? '✓' : (kg.timeUp ? '0' : kg.timeLeft)}</div>
+                <span style="font-size:12px;color:#fde68a;font-weight:700;">${mr.timeUp ? 'หมดเวลา!' : 'เวลาที่เหลือ:'}</span>
+                <div class="game-timer-circle${mr.timeUp || mr.timeLeft <= 5 ? ' urgent' : ''}" id="mr-timer-circle">${mr.timeUp ? '0' : mr.timeLeft}</div>
               </div>
             </div>
-            <h3 style="margin:6px 0;font-size:17px;font-weight:800;color:#fff;">❓ ${escapeHtml(qObj.q)}</h3>
-            <p style="margin:0;font-size:12px;color:#cbd5e1;">ตอบแล้ว <strong style="color:var(--brand);">${ansCount} / ${totalGuests}</strong> คน</p>
+            <h3 style="margin:4px 0;font-size:17px;color:#fff;">เลือกฝั่งที่คิดว่าจะ "มีคนเลือกน้อยกว่า"!</h3>
+            <p style="margin:0;font-size:12px;color:#cbd5e1;">ส่งแล้ว <strong style="color:var(--brand);">${votedCount} / ${aliveIds.length}</strong> คน (ผู้รอดชีวิต)</p>
           </div>
-          ${autoNextBanner}
-          ${personalBanner}
-          <div class="kahoot-choice-grid">${choicesHtml}</div>
-          ${kg.phase === 'revealed' ? lbHtml : ''}
-        `;
+          <div id="mr-final-lock-banner" style="display:${isFinalLock && !mr.timeUp ? 'block' : 'none'};background:rgba(244,63,94,0.18);border:1px solid var(--danger);border-radius:10px;padding:7px 12px;text-align:center;font-size:12px;color:#fda4af;font-weight:700;margin-bottom:10px;">🔒 ล็อกปุ่มใน 1 วินาทีสุดท้าย! ไม่สามารถย้ายฝั่งได้แล้ว</div>
+          ${infoBanner}
+          <div class="kahoot-choice-grid" style="${numChoices === 3 ? 'grid-template-columns:repeat(auto-fit,minmax(140px,1fr));' : ''}">${choicesHtml}</div>
+          ${hostLiveStatusGrid}`;
       }
 
       /* === PART 6: WITS & WAGERS (QUESTION BANK + CUSTOM TIMER + AUTO-RUN) === */
@@ -6338,19 +6208,21 @@
           kahootMeta: {
             roundId: state.kahootGame.roundId,
             phase: state.kahootGame.phase,
-            currentIdx: state.kahootGame.currentIdx,
-            durationSec: state.kahootGame.durationSec || 15,
+            roundNum: Number(state.kahootGame.roundNum) || 0,
+            mode: state.kahootGame.mode === 3 ? 3 : 2,
+            durationSec: state.kahootGame.durationSec || 10,
             endsAt: Number(state.kahootGame.endsAt) || 0,
-            autoNextEndsAt: Number(state.kahootGame.autoNextEndsAt) || 0,
-            awarded: Boolean(state.kahootGame.awarded),
-            timeUp: Boolean(state.kahootGame.timeUp),
             autoRun: Boolean(state.kahootGame.autoRun),
-            autoDelaySec: Number(state.kahootGame.autoDelaySec) || 5,
-            prize: state.kahootGame.prize,
-            questions: state.kahootGame.questions,
-            questionsCount: state.kahootGame.questions.length,
-            scores: state.kahootGame.scores,
-            lastRoundPoints: state.kahootGame.lastRoundPoints
+            autoDelaySec: Number(state.kahootGame.autoDelaySec) || 10,
+            autoNextEndsAt: Number(state.kahootGame.autoNextEndsAt) || 0,
+            timeUp: Boolean(state.kahootGame.timeUp),
+            prize: state.kahootGame.prize || 'รางวัลแชมป์ Minority Rule',
+            awarded: Boolean(state.kahootGame.awarded),
+            winnerId: state.kahootGame.winnerId || '',
+            winnerName: state.kahootGame.winnerName || '',
+            survivorIds: Array.isArray(state.kahootGame.survivorIds) ? state.kahootGame.survivorIds : [],
+            eliminatedIds: Array.isArray(state.kahootGame.eliminatedIds) ? state.kahootGame.eliminatedIds : [],
+            lastResult: state.kahootGame.lastResult || null
           },
           circularLoop: {
             loopId: state.circularLoopId,
@@ -6537,34 +6409,38 @@
           if (c.kahootMeta && typeof c.kahootMeta === 'object') {
             const prevKhRid = state.kahootGame.roundId;
             const prevKhPhase = state.kahootGame.phase;
+            const prevAutoNextEndsAt = Number(state.kahootGame.autoNextEndsAt) || 0;
             state.kahootGame = {
               ...state.kahootGame,
               roundId: c.kahootMeta.roundId || '',
               phase: c.kahootMeta.phase || 'idle',
-              currentIdx: typeof c.kahootMeta.currentIdx === 'number' ? c.kahootMeta.currentIdx : 0,
-              durationSec: c.kahootMeta.durationSec || 15,
+              roundNum: Number(c.kahootMeta.roundNum) || 0,
+              mode: c.kahootMeta.mode === 3 ? 3 : 2,
+              durationSec: c.kahootMeta.durationSec || 10,
               endsAt: Number(c.kahootMeta.endsAt) || 0,
-              autoNextEndsAt: Number(c.kahootMeta.autoNextEndsAt) || 0,
-              awarded: Boolean(c.kahootMeta.awarded),
-              timeUp: Boolean(c.kahootMeta.timeUp),
               autoRun: typeof c.kahootMeta.autoRun === 'boolean' ? c.kahootMeta.autoRun : state.kahootGame.autoRun,
-              autoDelaySec: Number(c.kahootMeta.autoDelaySec) || 5,
-              prize: c.kahootMeta.prize || 'รางวัลแชมป์ Kahoot ประจำปีใหม่',
-              questions: c.kahootMeta.questionsCount === 0 ? [] : (Array.isArray(c.kahootMeta.questions) ? c.kahootMeta.questions : state.kahootGame.questions),
-              scores: c.kahootMeta.scores && typeof c.kahootMeta.scores === 'object' ? c.kahootMeta.scores : {},
-              lastRoundPoints: c.kahootMeta.lastRoundPoints && typeof c.kahootMeta.lastRoundPoints === 'object' ? c.kahootMeta.lastRoundPoints : {},
+              autoDelaySec: Number(c.kahootMeta.autoDelaySec) || 10,
+              autoNextEndsAt: Number(c.kahootMeta.autoNextEndsAt) || 0,
+              timeUp: Boolean(c.kahootMeta.timeUp),
+              prize: c.kahootMeta.prize || 'รางวัลแชมป์ Minority Rule',
+              awarded: Boolean(c.kahootMeta.awarded),
+              winnerId: c.kahootMeta.winnerId || '',
+              winnerName: c.kahootMeta.winnerName || '',
+              survivorIds: Array.isArray(c.kahootMeta.survivorIds) ? c.kahootMeta.survivorIds : [],
+              eliminatedIds: Array.isArray(c.kahootMeta.eliminatedIds) ? c.kahootMeta.eliminatedIds : [],
+              lastResult: c.kahootMeta.lastResult || null,
               answers: khAnsMap
             };
-            if (state.kahootGame.phase !== 'revealed' && kahootAutoNextInterval) {
+            if ((state.kahootGame.phase !== 'revealed' || !state.kahootGame.autoRun) && kahootAutoNextInterval) {
               clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null;
             }
-            if (state.kahootGame.phase !== 'asking' && kahootTimerInterval) {
+            if (state.kahootGame.phase !== 'picking' && kahootTimerInterval) {
               clearInterval(kahootTimerInterval); kahootTimerInterval = null;
             }
-            if (state.kahootGame.phase === 'asking' && (prevKhPhase !== 'asking' || prevKhRid !== state.kahootGame.roundId)) {
+            if (state.kahootGame.phase === 'picking' && (!kahootTimerInterval || prevKhPhase !== 'picking' || prevKhRid !== state.kahootGame.roundId)) {
               if (prevKhRid && prevKhRid !== state.kahootGame.roundId) autoDismissWinnerModalForNextRound();
               ensureKahootCountdownLoop();
-            } else if (state.kahootGame.phase === 'revealed' && state.kahootGame.autoRun && (prevKhPhase !== 'revealed' || prevKhRid !== state.kahootGame.roundId)) {
+            } else if (state.kahootGame.phase === 'revealed' && state.kahootGame.autoRun && (!kahootAutoNextInterval || prevKhPhase !== 'revealed' || prevKhRid !== state.kahootGame.roundId || prevAutoNextEndsAt !== state.kahootGame.autoNextEndsAt)) {
               ensureKahootAutoNextLoop();
             }
           } else {
@@ -6844,18 +6720,24 @@
         if (Array.isArray(p.prizeAlerts)) state.prizeAlerts = p.prizeAlerts;
         if (p.kahootGame) {
           const prevKhPhase = state.kahootGame.phase, prevKhRid = state.kahootGame.roundId;
-          const incomingQs = Array.isArray(p.kahootGame.questions) ? p.kahootGame.questions : (p.kahootGame.questionsCount === 0 ? [] : state.kahootGame.questions);
-          state.kahootGame = { ...state.kahootGame, ...p.kahootGame, questions: incomingQs };
-          if (state.kahootGame.phase !== 'revealed' && kahootAutoNextInterval) {
+          const prevAutoNextEndsAt = Number(state.kahootGame.autoNextEndsAt) || 0;
+          state.kahootGame = {
+            ...state.kahootGame,
+            ...p.kahootGame,
+            survivorIds: Array.isArray(p.kahootGame.survivorIds) ? p.kahootGame.survivorIds : [],
+            eliminatedIds: Array.isArray(p.kahootGame.eliminatedIds) ? p.kahootGame.eliminatedIds : [],
+            answers: (p.kahootGame.answers && typeof p.kahootGame.answers === 'object') ? p.kahootGame.answers : {}
+          };
+          if ((state.kahootGame.phase !== 'revealed' || !state.kahootGame.autoRun) && kahootAutoNextInterval) {
             clearInterval(kahootAutoNextInterval); kahootAutoNextInterval = null;
           }
-          if (state.kahootGame.phase !== 'asking' && kahootTimerInterval) {
+          if (state.kahootGame.phase !== 'picking' && kahootTimerInterval) {
             clearInterval(kahootTimerInterval); kahootTimerInterval = null;
           }
-          if (state.kahootGame.phase === 'asking' && (prevKhPhase !== 'asking' || prevKhRid !== state.kahootGame.roundId)) {
+          if (state.kahootGame.phase === 'picking' && (!kahootTimerInterval || prevKhPhase !== 'picking' || prevKhRid !== state.kahootGame.roundId)) {
             if (prevKhRid && prevKhRid !== state.kahootGame.roundId) autoDismissWinnerModalForNextRound();
             ensureKahootCountdownLoop();
-          } else if (state.kahootGame.phase === 'revealed' && state.kahootGame.autoRun && (prevKhPhase !== 'revealed' || prevKhRid !== state.kahootGame.roundId)) {
+          } else if (state.kahootGame.phase === 'revealed' && state.kahootGame.autoRun && (!kahootAutoNextInterval || prevKhPhase !== 'revealed' || prevKhRid !== state.kahootGame.roundId || prevAutoNextEndsAt !== state.kahootGame.autoNextEndsAt)) {
             ensureKahootAutoNextLoop();
           }
         }
