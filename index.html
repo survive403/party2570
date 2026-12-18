@@ -2224,8 +2224,19 @@
         return lines.join('\n');
       }
 
-      function openLineSummaryModal() {
+      async function openLineSummaryModal() {
         if (!canManageCore()) return;
+        if (getFirebaseRootUrl()) {
+          await fetchFirebaseRoomOnce();
+        }
+        const giftClearedAt = Number(state.giftClearedAt) || 0;
+        if (giftClearedAt && Array.isArray(state.circularDrawnList) && state.circularDrawnList.length > 0) {
+          const steps = Object.values(state.circularClaimedSteps || {});
+          const latestDone = steps.reduce((m, s) => Math.max(m, Number(s?.doneAt) || 0), 0);
+          if (latestDone && latestDone <= giftClearedAt) {
+            state.circularDrawnList = [];
+          }
+        }
         lineSummaryTextarea.value = buildPartySummaryText();
         lineCopyFeedback.style.display = 'none';
         lineSummaryModal.classList.add('open');
@@ -3102,6 +3113,12 @@
       });
 
       // Circular Single-Loop Gift Exchange (ปลดล็อกคิวถัดไปทันทีในคลิกเดียว + เด้งเตือนคิวถัดไป!)
+      function isGiftWinnerEntry(w) {
+        const p = String(w?.prize || '');
+        const s = String(w?.source || '');
+        return p.startsWith('ของขวัญของ ') || s.includes('แลกของขวัญ');
+      }
+
       function resetCircularLoop(clearRemote) {
         const nowTs = Date.now();
         state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, nowTs);
@@ -3113,8 +3130,7 @@
         state.circularClaimedSteps = {};
         if (Array.isArray(state.winners)) {
           state.winners = state.winners.filter(w => {
-            const p = String(w?.prize || '');
-            return !p.startsWith('ของขวัญของ ');
+            return !isGiftWinnerEntry(w);
           });
         }
         if (Array.isArray(state.prizeAlerts)) {
@@ -3139,7 +3155,7 @@
         state.circularDrawnList = [];
         state.circularClaimedSteps = {};
         if (Array.isArray(state.winners)) {
-          state.winners = state.winners.filter(w => !String(w?.prize || '').startsWith('ของขวัญของ '));
+          state.winners = state.winners.filter(w => !isGiftWinnerEntry(w));
         }
         if (Array.isArray(state.prizeAlerts)) {
           state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
@@ -6554,7 +6570,11 @@
             state.circularLoopId = c.circularLoop.loopId || '';
             state.circularLoopPath = Array.isArray(c.circularLoop.path) ? c.circularLoop.path : [];
             state.circularCurrentIdx = typeof c.circularLoop.currentIdx === 'number' ? c.circularLoop.currentIdx : 0;
-            state.circularDrawnList = Array.isArray(c.circularLoop.drawnList) ? c.circularLoop.drawnList : [];
+            const rawDrawn = Array.isArray(c.circularLoop.drawnList) ? c.circularLoop.drawnList : [];
+            const gCleared = Number(state.giftClearedAt) || 0;
+            const stepVals = Object.values(state.circularClaimedSteps || {});
+            const maxStepTs = stepVals.reduce((m, s) => Math.max(m, Number(s?.doneAt) || 0), 0);
+            state.circularDrawnList = (gCleared && maxStepTs && maxStepTs <= gCleared) ? [] : rawDrawn;
             state.circularHasStarted = Boolean(c.circularLoop.hasStarted);
           }
           if (c.witsMeta && typeof c.witsMeta === 'object') {
