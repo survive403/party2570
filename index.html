@@ -631,6 +631,51 @@
     body.light-mode .unique-num-btn.is-picked,
     body.light-mode #btn-confirm-modal-ok { color: #ffffff !important; }
     body.light-mode #firebase-rules-code { background: #0f172a !important; color: #34d399 !important; }
+    #gift-loop-complete-summary { color: #f1f5f9; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); }
+    #gift-loop-complete-summary strong { color: #fde68a; }
+    body.light-mode #gift-loop-complete-summary { color: #0f172a !important; background: #f8fafc !important; border-color: #cbd5e1 !important; }
+    body.light-mode #gift-loop-complete-summary strong { color: #b45309 !important; }
+
+    /* กันปุ่มเกมและป้ายสถานะในโหมดสว่างกลืนพื้นหลัง (ปิดท้ายทับ inline style) */
+    body.light-mode .kahoot-choice-btn,
+    body.light-mode .kahoot-choice-btn *,
+    body.light-mode .btn-primary,
+    body.light-mode .btn-primary *,
+    body.light-mode .btn-draw,
+    body.light-mode .btn-draw *,
+    body.light-mode .bingo-cell.is-marked,
+    body.light-mode .bingo-cell.is-bingo-line,
+    body.light-mode .unique-num-btn.is-picked,
+    body.light-mode #btn-confirm-modal-ok { color: #ffffff !important; }
+
+    body.light-mode #mr-stage-container .kahoot-lb-row,
+    body.light-mode #wits-stage-container .kahoot-lb-row,
+    body.light-mode #bingo-stage-container .kahoot-lb-row,
+    body.light-mode #unique-stage-container .kahoot-lb-row,
+    body.light-mode #costume-stage-container .kahoot-lb-row {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.light-mode .kahoot-lb-row.is-top1 {
+      background: rgba(245, 158, 11, 0.16) !important;
+      border-color: #d97706 !important;
+    }
+    body.light-mode .wits-status-pill {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.light-mode .wits-status-pill.is-win {
+      background: rgba(245, 158, 11, 0.18) !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
+    }
+    body.light-mode #mr-final-lock-banner {
+      background: rgba(244, 63, 94, 0.14) !important;
+      color: #be123c !important;
+      border-color: #e11d48 !important;
+    }
   </style>
 </head>
 <body class="light-mode">
@@ -1061,7 +1106,7 @@
               <div id="loop-completion-display" style="display: none; padding: 8px 0;">
                 <div style="font-size: 42px;">👑💝</div>
                 <h3 style="color: var(--brand); font-size: 19px; margin: 6px 0;">แลกของขวัญครบวงกลมสมบูรณ์แล้ว!</h3>
-                <div id="gift-loop-complete-summary" style="text-align: left; background: rgba(255,255,255,0.04); padding: 12px; border-radius: 8px; margin: 10px auto; max-width: 420px; max-height: 240px; overflow-y: auto; font-size: 13px;"></div>
+                <div id="gift-loop-complete-summary" style="text-align: left; background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin: 10px auto; max-width: 420px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.6;"></div>
                 <p id="gift-loop-copy-feedback" style="display: none; color: var(--success); font-size: 12px; font-weight: 600; margin: 6px 0;">✅ คัดลอกผลแลกของขวัญเรียบร้อย!</p>
                 <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
                   <button class="btn btn-primary" id="btn-loop-copy-result" type="button" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">📋 คัดลอกผลแลกของขวัญ</button>
@@ -5075,7 +5120,7 @@
           const btnRev = document.getElementById('btn-mr-reveal');
           const btnNext = document.getElementById('btn-mr-next');
           if (selSec && document.activeElement !== selSec) selSec.value = String(mr.durationSec || 10);
-          if (inpPrize && document.activeElement !== inpPrize) inpPrize.value = mr.prize || 'รางวัลแชมป์ Minority Rule';
+          if (inpPrize && document.activeElement !== inpPrize) inpPrize.value = String(mr.prize || 'รางวัลแชมป์ Minority Rule').replace(/kahoot/gi, 'Minority Rule');
           const chkAutoEl = document.getElementById('chk-mr-autorun');
           const selDelayEl = document.getElementById('mr-autodelay-select');
           const btnPauseAuto = document.getElementById('btn-mr-pause-auto');
@@ -6194,7 +6239,7 @@
             autoDelaySec: Number(state.kahootGame.autoDelaySec) || 10,
             autoNextEndsAt: Number(state.kahootGame.autoNextEndsAt) || 0,
             timeUp: Boolean(state.kahootGame.timeUp),
-            prize: state.kahootGame.prize || 'รางวัลแชมป์ Minority Rule',
+            prize: String(state.kahootGame.prize || 'รางวัลแชมป์ Minority Rule').replace(/kahoot/gi, 'Minority Rule'),
             awarded: Boolean(state.kahootGame.awarded),
             winnerId: state.kahootGame.winnerId || '',
             winnerName: state.kahootGame.winnerName || '',
@@ -6400,7 +6445,7 @@
               autoDelaySec: Number(c.kahootMeta.autoDelaySec) || 10,
               autoNextEndsAt: Number(c.kahootMeta.autoNextEndsAt) || 0,
               timeUp: Boolean(c.kahootMeta.timeUp),
-              prize: c.kahootMeta.prize || 'รางวัลแชมป์ Minority Rule',
+              prize: String(c.kahootMeta.prize || 'รางวัลแชมป์ Minority Rule').replace(/kahoot/gi, 'Minority Rule'),
               awarded: Boolean(c.kahootMeta.awarded),
               winnerId: c.kahootMeta.winnerId || '',
               winnerName: c.kahootMeta.winnerName || '',
