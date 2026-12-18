@@ -1647,6 +1647,7 @@
         },
         winners: [],
         prizeAlerts: [],
+        winnersClearedAt: 0,
         kahootGame: {
           roundId: '',
           phase: 'idle', // 'idle' | 'picking' | 'revealed' | 'final2' | 'finished'
@@ -2042,6 +2043,18 @@
         triggerHapticVibration([180, 80, 220, 80, 320]);
       }
 
+      function getActivePrizeAlerts() {
+        const clearedAt = Number(state.winnersClearedAt) || 0;
+        const list = Array.isArray(state.prizeAlerts) ? state.prizeAlerts : [];
+        if (!clearedAt) return list;
+        return list.filter(a => {
+          if (!a) return false;
+          const m = String(a.id || '').match(/^pa_(\d+)_/);
+          const ts = m ? Number(m[1]) : 0;
+          return !ts || ts > clearedAt;
+        });
+      }
+
       function checkPendingWinnerPopups(liveAdminAlert) {
         if (state.deviceRole === 'all') {
           if (liveAdminAlert && liveAdminAlert.id !== lastAdminPopupId) {
@@ -2053,7 +2066,12 @@
         if (!state.deviceRole || state.deviceRole === 'guest_unselected') return;
 
         const seenSet = getSeenSet(SEEN_ALERTS_KEY);
-        const unseenMine = (state.prizeAlerts || []).filter(a =>
+        const activeAlerts = getActivePrizeAlerts();
+        if (activeAlerts.length === 0 && winnerPopupModal.classList.contains('open')) {
+          pendingModalAlertIds = [];
+          winnerPopupModal.classList.remove('open');
+        }
+        const unseenMine = activeAlerts.filter(a =>
           a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole) && !seenSet.has(a.id)
         );
         if (unseenMine.length > 0) {
@@ -2112,7 +2130,7 @@
 
       document.getElementById('btn-view-my-prizes').addEventListener('click', () => {
         if (!state.deviceRole || state.deviceRole === 'all' || state.deviceRole === 'guest_unselected') return;
-        const myAll = (state.prizeAlerts || []).filter(a =>
+        const myAll = getActivePrizeAlerts().filter(a =>
           a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole)
         );
         if (myAll.length > 0) {
@@ -2619,7 +2637,7 @@
         } else if (state.deviceRole !== 'guest_unselected') {
           const me = state.guests.find(g => g.id === state.deviceRole);
           const nm = me ? me.name : 'ผู้เข้าร่วม';
-          const myWonList = (state.prizeAlerts || []).filter(a => a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole));
+          const myWonList = getActivePrizeAlerts().filter(a => a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole));
           tbLbl.textContent = nm;
           topAdminBtn.style.display = 'inline-flex';
           topAdminBtn.textContent = '👑 Host';
@@ -3064,9 +3082,12 @@
       }
       document.getElementById('clear-winners-btn').addEventListener('click', () => {
         if (!canManageCore()) return;
-        askSafetyConfirm('ล้างประวัติผู้โชคดีทั้งหมด?', 'ประวัติรายชื่อผู้ได้รับรางวัลทั้งหมดจะถูกล้างออก', () => {
+        askSafetyConfirm('ล้างประวัติผู้โชคดีทั้งหมด?', 'ประวัติรายชื่อผู้ได้รับรางวัลทั้งหมดจะถูกล้างออก และหน้าต่างแจ้งเตือนรางวัลบนมือถือผู้เล่นจะถูกปิดด้วย', () => {
           state.winners = [];
           state.prizeAlerts = [];
+          state.winnersClearedAt = Date.now();
+          pendingModalAlertIds = [];
+          winnerPopupModal.classList.remove('open');
           renderAll();
           syncAdminCore('winners_cleared');
         });
@@ -6228,6 +6249,7 @@
           uniqueGame: state.uniqueGame,
           winners: state.winners,
           prizeAlerts: state.prizeAlerts,
+          winnersClearedAt: Number(state.winnersClearedAt) || 0,
           kahootMeta: {
             roundId: state.kahootGame.roundId,
             phase: state.kahootGame.phase,
@@ -6428,6 +6450,7 @@
             }
           }
           state.winners = Array.isArray(c.winners) ? c.winners : [];
+          state.winnersClearedAt = Math.max(Number(state.winnersClearedAt) || 0, Number(c.winnersClearedAt) || 0);
           state.prizeAlerts = Array.isArray(c.prizeAlerts) ? c.prizeAlerts : [];
           if (c.kahootMeta && typeof c.kahootMeta === 'object') {
             const prevKhRid = state.kahootGame.roundId;
@@ -6740,6 +6763,9 @@
           }
         }
         if (Array.isArray(p.winners)) state.winners = p.winners;
+        if (typeof p.winnersClearedAt === 'number') {
+          state.winnersClearedAt = Math.max(Number(state.winnersClearedAt) || 0, p.winnersClearedAt);
+        }
         if (Array.isArray(p.prizeAlerts)) state.prizeAlerts = p.prizeAlerts;
         if (p.kahootGame) {
           const prevKhPhase = state.kahootGame.phase, prevKhRid = state.kahootGame.roundId;
