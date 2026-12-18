@@ -874,6 +874,10 @@
 
     <!-- Front Gatekeeper Screen -->
     <div id="gatekeeper-screen">
+      <div id="inapp-browser-warning" style="display: none; max-width: 560px; margin: 0 auto 12px; background: rgba(245, 158, 11, 0.16); border: 1px solid var(--brand); border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.45;">
+        <strong style="color: var(--brand);">⚠️ แนะนำให้เปิดผ่าน Safari หรือ Chrome โดยตรง</strong><br>
+        หากเปิดลิงก์จากในแอปแชท (เช่น LINE / Facebook / Instagram) เครื่องอาจล้างชื่อตอนพับจอได้ — แตะเมนู <strong>...</strong> มุมขวาบน/ล่าง แล้วเลือก <strong>เปิดในเบราว์เซอร์ภายนอก</strong> เพื่อไม่ให้ชื่อหลุด
+      </div>
       <div class="gatekeeper-grid">
         <div class="gatekeeper-panel">
           <div>
@@ -889,6 +893,10 @@
               <button id="btn-gatekeeper-submit" type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
                 🎟️ ลงชื่อเข้างานด้วยมือถือเครื่องนี้ ➔
               </button>
+              <div id="gatekeeper-recover-box" style="display: none; margin-top: 10px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 10px; text-align: center;">
+                <div style="font-size: 12px; margin-bottom: 8px;">พบชื่อ <strong id="recover-guest-name" style="color: var(--brand);">-</strong> ค้างอยู่ในห้อง หากเป็นของคุณกดกู้คืนได้เลย</div>
+                <button id="btn-recover-existing-guest" type="button" class="btn btn-secondary" style="width: 100%; min-height: 38px; font-size: 13px;">♻️ กู้คืน &amp; ใช้ชื่อเดิมนี้ต่อทันที</button>
+              </div>
             </div>
             <div id="gatekeeper-already-registered-box" style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid var(--success); border-radius: 12px; padding: 14px; text-align: center;">
               <div style="font-size: 13px; color: #a7f3d0; font-weight: 600; margin-bottom: 10px;">
@@ -2474,10 +2482,21 @@
           if (getFirebaseRootUrl() && !fbInitialLoaded) {
             await fetchFirebaseRoomOnce();
           }
-          if (state.guests.some(g => g.name.toLowerCase() === name.toLowerCase())) {
-            guestError.textContent = '❌ ชื่อหรือฉายานี้มีผู้ใช้งานอยู่ในห้องแล้ว';
+          const matchedGuest = state.guests.find(g => g.name.toLowerCase() === name.toLowerCase());
+          const recoverBox = document.getElementById('gatekeeper-recover-box');
+          if (matchedGuest) {
+            guestError.textContent = '❌ ชื่อหรือฉายานี้มีอยู่ในห้องแล้ว (หากเป็นเครื่องเดิมที่หลุด กดปุ่มกู้คืนด้านล่างได้เลย)';
             guestError.classList.add('visible');
+            if (recoverBox) {
+              document.getElementById('recover-guest-name').textContent = matchedGuest.name;
+              recoverBox.dataset.guestId = matchedGuest.id;
+              recoverBox.style.display = 'block';
+            }
             return;
+          }
+          if (recoverBox) {
+            recoverBox.style.display = 'none';
+            delete recoverBox.dataset.guestId;
           }
           guestError.classList.remove('visible');
           const newId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
@@ -2500,6 +2519,49 @@
       }
       submitCheckinBtn.addEventListener('click', handleCheckin);
       guestInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleCheckin(); });
+
+      // ตรวจจับเบราว์เซอร์ในแอปแชท (LINE / Facebook / Instagram) เพื่อเตือนให้เปิดใน Safari/Chrome
+      try {
+        const ua = navigator.userAgent || '';
+        const isInAppBrowser = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Twitter/i.test(ua);
+        const inAppBanner = document.getElementById('inapp-browser-warning');
+        if (isInAppBrowser && inAppBanner) {
+          inAppBanner.style.display = 'block';
+        }
+      } catch (e) {}
+
+      // ปุ่มกู้คืนชื่อเดิมที่ค้างอยู่ในห้อง (กรณีเบราว์เซอร์ล้าง sessionStorage/localStorage)
+      const recoverGuestBtn = document.getElementById('btn-recover-existing-guest');
+      if (recoverGuestBtn) {
+        recoverGuestBtn.addEventListener('click', () => {
+          const recoverBox = document.getElementById('gatekeeper-recover-box');
+          const gid = recoverBox ? recoverBox.dataset.guestId : '';
+          const targetGuest = gid ? state.guests.find(g => g.id === gid) : null;
+          if (!targetGuest) {
+            if (recoverBox) recoverBox.style.display = 'none';
+            guestError.textContent = '❌ ไม่พบชื่อดังกล่าวในห้องแล้ว กรุณากดลงชื่อใหม่';
+            guestError.classList.add('visible');
+            return;
+          }
+          targetGuest.isIdle = false;
+          setMySessionGuest(targetGuest.id);
+          state.adminLevel = 'none';
+          state.deviceRole = targetGuest.id;
+          guestInput.value = '';
+          guestError.classList.remove('visible');
+          if (recoverBox) {
+            recoverBox.style.display = 'none';
+            delete recoverBox.dataset.guestId;
+          }
+          document.getElementById('gatekeeper-screen').style.display = 'none';
+          document.getElementById('party-lobby-screen').style.display = 'block';
+          renderAll();
+          checkPendingWinnerPopups();
+          checkMyGiftQueueTurnPopup();
+          fbWriteSubpath(`guests/${encodeURIComponent(targetGuest.id)}`, targetGuest, 'PUT');
+          broadcastLocalOnly('guest_recovered');
+        });
+      }
 
       document.getElementById('btn-return-to-my-lobby').addEventListener('click', () => {
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
@@ -2611,6 +2673,10 @@
 
       function updateRoleVisibility() {
         if (state.deviceRole !== 'all' && state.deviceRole !== 'guest_unselected' && !state.guests.some(g => g.id === state.deviceRole)) {
+          if (getFirebaseRootUrl() && !fbInitialLoaded) {
+            // รอให้โหลดรายชื่อจาก Firebase รอบแรกเสร็จก่อน ห้ามรีเซ็ตตัวตนทิ้งระหว่างโหลด
+            return;
+          }
           setMySessionGuest(null);
           state.deviceRole = 'guest_unselected';
           document.getElementById('party-lobby-screen').style.display = 'none';
