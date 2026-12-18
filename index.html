@@ -1045,7 +1045,10 @@
           <div class="panel-card view-section" style="display: none;" id="view-section-giftdraw">
             <div class="panel-title-bar">
               <h2 class="panel-title">🎁 จับสลากแลกของขวัญ</h2>
-              <span class="meta-caption">🔄 วงกลมเดี่ยว • ส่งต่อคิวออโต้</span>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="meta-caption">🔄 วงกลมเดี่ยว • ส่งต่อคิวออโต้</span>
+                <button type="button" class="btn btn-ghost-danger admin-only-control" data-admin-scope="core" id="btn-clear-gift-history" style="min-height: 28px; padding: 3px 9px; font-size: 11px;">🗑️ ล้างประวัติของขวัญ</button>
+              </div>
             </div>
 
             <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">
@@ -1648,6 +1651,7 @@
         winners: [],
         prizeAlerts: [],
         winnersClearedAt: 0,
+        giftClearedAt: 0,
         kahootGame: {
           roundId: '',
           phase: 'idle', // 'idle' | 'picking' | 'revealed' | 'final2' | 'finished'
@@ -2045,13 +2049,17 @@
 
       function getActivePrizeAlerts() {
         const clearedAt = Number(state.winnersClearedAt) || 0;
+        const giftClearedAt = Number(state.giftClearedAt) || 0;
         const list = Array.isArray(state.prizeAlerts) ? state.prizeAlerts : [];
-        if (!clearedAt) return list;
+        if (!clearedAt && !giftClearedAt) return list;
         return list.filter(a => {
           if (!a) return false;
           const m = String(a.id || '').match(/^pa_(\d+)_/);
           const ts = m ? Number(m[1]) : 0;
-          return !ts || ts > clearedAt;
+          const isGift = String(a.source || '').includes('แลกของขวัญ');
+          if (isGift && giftClearedAt && ts && ts <= giftClearedAt) return false;
+          if (!isGift && clearedAt && ts && ts <= clearedAt) return false;
+          return true;
         });
       }
 
@@ -3095,12 +3103,27 @@
 
       // Circular Single-Loop Gift Exchange (ปลดล็อกคิวถัดไปทันทีในคลิกเดียว + เด้งเตือนคิวถัดไป!)
       function resetCircularLoop(clearRemote) {
+        const nowTs = Date.now();
+        state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, nowTs);
         state.circularLoopId = '';
         state.circularHasStarted = false;
         state.circularLoopPath = [];
         state.circularCurrentIdx = 0;
         state.circularDrawnList = [];
         state.circularClaimedSteps = {};
+        if (Array.isArray(state.winners)) {
+          state.winners = state.winners.filter(w => {
+            const p = String(w?.prize || '');
+            return !p.startsWith('ของขวัญของ ');
+          });
+        }
+        if (Array.isArray(state.prizeAlerts)) {
+          state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
+        }
+        pendingModalAlertIds = [];
+        if (winnerPopupModal && winnerPopupModal.classList.contains('open')) {
+          winnerPopupModal.classList.remove('open');
+        }
         if (typeof fbMirror !== 'undefined' && fbMirror) {
           fbMirror.circularSteps = {};
         }
@@ -3108,6 +3131,39 @@
           fbWriteSubpath('circularSteps', null, 'DELETE');
         }
       }
+
+      function clearGiftExchangeHistory() {
+        if (!canManageCore()) return;
+        const nowTs = Date.now();
+        state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, nowTs);
+        state.circularDrawnList = [];
+        state.circularClaimedSteps = {};
+        if (Array.isArray(state.winners)) {
+          state.winners = state.winners.filter(w => !String(w?.prize || '').startsWith('ของขวัญของ '));
+        }
+        if (Array.isArray(state.prizeAlerts)) {
+          state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
+        }
+        pendingModalAlertIds = [];
+        if (winnerPopupModal && winnerPopupModal.classList.contains('open')) {
+          winnerPopupModal.classList.remove('open');
+        }
+        if (typeof fbMirror !== 'undefined' && fbMirror) {
+          fbMirror.circularSteps = {};
+        }
+        fbWriteSubpath('circularSteps', null, 'DELETE');
+        renderAll();
+        syncAdminCore('gift_history_cleared');
+      }
+
+      document.getElementById('btn-clear-gift-history')?.addEventListener('click', () => {
+        if (!canManageCore()) return;
+        askSafetyConfirm(
+          'ล้างประวัติเฉพาะการแลกของขวัญ?',
+          'จะลบเฉพาะรายการแลกของขวัญและป๊อปอัพรางวัลของขวัญ (ประวัติรางวัลเกมอื่นยังอยู่ครบ)',
+          () => clearGiftExchangeHistory()
+        );
+      });
 
       function getActiveGiftExchangePool() {
         const exList = Array.isArray(state.giftExchangeExclusions) ? state.giftExchangeExclusions : [];
@@ -6250,6 +6306,7 @@
           winners: state.winners,
           prizeAlerts: state.prizeAlerts,
           winnersClearedAt: Number(state.winnersClearedAt) || 0,
+          giftClearedAt: Number(state.giftClearedAt) || 0,
           kahootMeta: {
             roundId: state.kahootGame.roundId,
             phase: state.kahootGame.phase,
@@ -6451,6 +6508,7 @@
           }
           state.winners = Array.isArray(c.winners) ? c.winners : [];
           state.winnersClearedAt = Math.max(Number(state.winnersClearedAt) || 0, Number(c.winnersClearedAt) || 0);
+          state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, Number(c.giftClearedAt) || 0);
           state.prizeAlerts = Array.isArray(c.prizeAlerts) ? c.prizeAlerts : [];
           if (c.kahootMeta && typeof c.kahootMeta === 'object') {
             const prevKhRid = state.kahootGame.roundId;
@@ -6765,6 +6823,9 @@
         if (Array.isArray(p.winners)) state.winners = p.winners;
         if (typeof p.winnersClearedAt === 'number') {
           state.winnersClearedAt = Math.max(Number(state.winnersClearedAt) || 0, p.winnersClearedAt);
+        }
+        if (typeof p.giftClearedAt === 'number') {
+          state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, p.giftClearedAt);
         }
         if (Array.isArray(p.prizeAlerts)) state.prizeAlerts = p.prizeAlerts;
         if (p.kahootGame) {
