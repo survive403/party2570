@@ -64,14 +64,19 @@
     }
     .tb-label-text { display: inline; }
     @media (max-width: 639px) {
+      .top-toolbar { padding: 6px 8px; }
       .toolbar-inner { flex-wrap: nowrap; gap: 6px; }
-      .toolbar-center { flex-wrap: nowrap; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .logo-badge { gap: 6px; min-width: 0; flex-shrink: 1; }
+      .logo-icon { width: 28px; height: 28px; font-size: 14px; }
+      .logo-title { font-size: 10px; white-space: nowrap; }
+      .logo-sub { display: none; }
+      .toolbar-center { flex-wrap: nowrap; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0; }
       .toolbar-center::-webkit-scrollbar { display: none; }
       #tb-identity-pill { display: none; }
       #tb-joined-pill .tb-label-text,
       #tb-refresh-sync-btn .tb-label-text,
       #tb-theme-toggle-btn .tb-label-text { display: none; }
-      .toolbar-btn, .toolbar-static-pill { padding: 5px 8px; font-size: 11px; flex-shrink: 0; }
+      .toolbar-btn, .toolbar-static-pill { padding: 4px 7px; font-size: 11px; min-height: 28px; flex-shrink: 0; }
     }
     .logo-badge { display: flex; align-items: center; gap: 8px; }
     .logo-icon {
