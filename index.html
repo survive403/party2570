@@ -75,7 +75,8 @@
       #tb-identity-pill { display: none; }
       #tb-joined-pill .tb-label-text,
       #tb-refresh-sync-btn .tb-label-text,
-      #tb-theme-toggle-btn .tb-label-text { display: none; }
+      #tb-theme-toggle-btn .tb-label-text,
+      #tb-fullscreen-btn .tb-label-text { display: none; }
       .toolbar-btn, .toolbar-static-pill { padding: 4px 7px; font-size: 11px; min-height: 28px; flex-shrink: 0; }
     }
     .logo-badge { display: flex; align-items: center; gap: 8px; }
@@ -734,40 +735,27 @@
     </div>
   </div>
 
-  <!-- 5. Change Admin Password Modal (จัดการรหัสผ่าน 4 ระดับ - เฉพาะ Super Admin) -->
+  <!-- 5. Change Admin Password Modal (รหัสผ่าน Host เดียว) -->
   <div class="modal-backdrop" id="change-pw-modal" role="dialog" aria-modal="true">
-    <div class="modal-card" style="max-width: 460px;">
+    <div class="modal-card" style="max-width: 420px;">
       <div style="font-size: 36px; margin-bottom: 4px;">🛡️🔑</div>
-      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 800;">ตั้งค่ารหัสผ่าน Host ทั้ง 4 ระดับ</h3>
-      <p style="font-size: 11px; color: var(--muted); margin: 0 0 12px;">กรอกรหัสผ่านหลัก (Super Host) ปัจจุบันเพื่อยืนยัน แล้วแก้ไขรหัสทั้ง 4 ชุดได้ทันที</p>
+      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 800;">เปลี่ยนรหัสผ่าน Host</h3>
+      <p style="font-size: 11px; color: var(--muted); margin: 0 0 12px;">ใช้รหัสผ่านเดียวสำหรับเข้าควบคุมทุกหมวดและทุกเกม</p>
       <div style="text-align: left; display: flex; flex-direction: column; gap: 10px;">
         <div>
-          <label class="field-label" for="old-admin-pw-input">🔐 ยืนยันรหัสผ่านหลัก (Super Host) ปัจจุบัน</label>
-          <input type="password" id="old-admin-pw-input" class="input" placeholder="กรอกรหัสผ่านหลักปัจจุบัน...">
+          <label class="field-label" for="old-admin-pw-input">🔐 ยืนยันรหัสผ่าน Host ปัจจุบัน</label>
+          <input type="password" id="old-admin-pw-input" class="input" placeholder="กรอกรหัสผ่าน Host ปัจจุบัน...">
         </div>
-        <hr style="border: none; border-top: 1px dashed var(--border); margin: 2px 0;">
         <div>
-          <label class="field-label" for="pw-super-input">1️⃣ รหัสผ่าน Host หลัก (คุมทุกเกม &amp; ทุกระบบ)</label>
+          <label class="field-label" for="pw-super-input">🔑 รหัสผ่าน Host ใหม่</label>
           <input type="text" id="pw-super-input" class="input" placeholder="ค่าเริ่มต้น: 2569">
-        </div>
-        <div>
-          <label class="field-label" for="pw-core-input">2️⃣ รหัสผ่าน Host กลาง (คุมทุกอย่าง ยกเว้น Minority Rule &amp; ทายตัวเลข)</label>
-          <input type="text" id="pw-core-input" class="input" placeholder="ค่าเริ่มต้น: stage2569">
-        </div>
-        <div>
-          <label class="field-label" for="pw-kahoot-input">3️⃣ รหัสผ่าน Host เฉพาะ Minority Rule (คุมเฉพาะเกม Minority Rule)</label>
-          <input type="text" id="pw-kahoot-input" class="input" placeholder="ค่าเริ่มต้น: kahoot2569">
-        </div>
-        <div>
-          <label class="field-label" for="pw-wits-input">4️⃣ รหัสผ่าน Host เฉพาะ Wits &amp; Wagers (คุมเฉพาะเกมทายตัวเลข)</label>
-          <input type="text" id="pw-wits-input" class="input" placeholder="ค่าเริ่มต้น: wits2569">
         </div>
       </div>
       <p id="change-pw-error" class="error-msg">-</p>
-      <p id="change-pw-success" style="display: none; color: var(--success); font-size: 13px; font-weight: 600; margin: 10px 0 0;">✅ บันทึกรหัสผ่านทั้ง 4 ระดับสำเร็จ!</p>
+      <p id="change-pw-success" style="display: none; color: var(--success); font-size: 13px; font-weight: 600; margin: 10px 0 0;">✅ บันทึกรหัสผ่าน Host ใหม่สำเร็จ!</p>
       <div style="display: flex; gap: 8px; margin-top: 16px;">
         <button type="button" class="btn btn-secondary" id="btn-cancel-change-pw" style="flex: 1;">ปิด</button>
-        <button type="button" class="btn btn-primary" id="btn-save-change-pw" style="flex: 1;">บันทึกรหัสผ่านทั้งหมด</button>
+        <button type="button" class="btn btn-primary" id="btn-save-change-pw" style="flex: 1;">บันทึกรหัสผ่าน</button>
       </div>
     </div>
   </div>
@@ -844,6 +832,7 @@
         </span>
         <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">🔄<span class="tb-label-text"> รีเฟรช</span></button>
         <button id="tb-theme-toggle-btn" class="toolbar-btn orange-status" type="button" title="สลับโหมดสว่าง / โหมดมืด">🌙<span class="tb-label-text"> มืด</span></button>
+        <button id="tb-fullscreen-btn" class="toolbar-btn" type="button" title="สลับโหมดเต็มจอ">⛶<span class="tb-label-text"> เต็มจอ</span></button>
         <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
         <button id="tb-line-export-btn" class="toolbar-btn green-status admin-only-control" data-admin-scope="core" type="button" style="display: none;">📋 สรุปส่ง LINE</button>
         <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" data-admin-scope="super" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองปีใหม่เมื่อเวลานับถอยหลังสิ้นสุดลง (เฉพาะเครื่อง Super Host)">👁️ พรีวิวจบ Countdown</button>
@@ -1184,7 +1173,7 @@
             <div class="wits-host-box admin-only-control" data-admin-scope="kahoot">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                 <strong style="font-size: 13px; color: var(--brand);">👑 แผงควบคุมเกม Minority Rule (Host)</strong>
-                <span style="font-size: 11px; color: var(--muted);">ใช้รหัสผ่าน Host หลัก หรือรหัสเกม #3 (Minority Rule)</span>
+                <span style="font-size: 11px; color: var(--muted);">ใช้รหัสผ่าน Host เดียวกันทุกหมวดทุกเกม</span>
               </div>
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 10px;">
@@ -1895,24 +1884,12 @@
       function isAnyAdmin() {
         return state.deviceRole === 'all' && state.adminLevel !== 'none';
       }
-      function canManageSuper() {
-        return isAnyAdmin() && state.adminLevel === 'super';
-      }
-      function canManageCore() {
-        return isAnyAdmin() && (state.adminLevel === 'super' || state.adminLevel === 'core');
-      }
-      function canManageKahoot() {
-        return isAnyAdmin() && (state.adminLevel === 'super' || state.adminLevel === 'kahoot');
-      }
-      function canManageWits() {
-        return isAnyAdmin() && (state.adminLevel === 'super' || state.adminLevel === 'wits');
-      }
-      function getAdminLevelMeta(lvl) {
-        if (lvl === 'super') return { badge: '👑 Host หลัก (คุมทุกเกม)', short: '👑 Host หลัก', tab: null };
-        if (lvl === 'core') return { badge: '👑 Host เวทีกลาง (วงล้อ & แลกของขวัญ)', short: '👑 Host เวทีกลาง', tab: 'luckydraw' };
-        if (lvl === 'kahoot') return { badge: '⚖️ Host เฉพาะ Minority Rule', short: '⚖️ Host เสียงน้อย', tab: 'kahoot' };
-        if (lvl === 'wits') return { badge: '🔢 Host เฉพาะทายตัวเลข', short: '🔢 Host ทายตัวเลข', tab: 'witwager' };
-        return { badge: '👑 Host', short: '👑 Host', tab: null };
+      function canManageSuper() { return isAnyAdmin(); }
+      function canManageCore() { return isAnyAdmin(); }
+      function canManageKahoot() { return isAnyAdmin(); }
+      function canManageWits() { return isAnyAdmin(); }
+      function getAdminLevelMeta() {
+        return { badge: '👑 Host (คุมทุกหมวดทุกเกม)', short: '👑 Host', tab: null };
       }
 
       /* === PART 2: COUNTDOWN & FIREWORKS === */
@@ -2299,12 +2276,8 @@
       function matchAdminPasswordLevel(rawPw) {
         const pw = String(rawPw || '').trim();
         if (!pw) return null;
-        const pws = state.adminPasswords || DEFAULT_ADMIN_PASSWORDS;
-        if (pw === (pws.super || state.adminPassword)) return 'super';
-        if (pw === pws.core) return 'core';
-        if (pw === pws.kahoot) return 'kahoot';
-        if (pw === pws.wits) return 'wits';
-        return null;
+        const currentPw = String((state.adminPasswords && state.adminPasswords.super) || state.adminPassword || '2569').trim();
+        return pw === currentPw ? 'super' : null;
       }
 
       function openAdminPasswordModal() {
@@ -2358,16 +2331,12 @@
         });
       }
 
-      // Change Admin Passwords (4 Tiers - Super Admin Only)
+      // Change Admin Password (Single Host Password)
       const changePwModal = document.getElementById('change-pw-modal');
       document.getElementById('tb-change-pw-btn').addEventListener('click', () => {
         if (!canManageSuper()) return;
-        const pws = state.adminPasswords || DEFAULT_ADMIN_PASSWORDS;
         document.getElementById('old-admin-pw-input').value = '';
-        document.getElementById('pw-super-input').value = pws.super || '';
-        document.getElementById('pw-core-input').value = pws.core || '';
-        document.getElementById('pw-kahoot-input').value = pws.kahoot || '';
-        document.getElementById('pw-wits-input').value = pws.wits || '';
+        document.getElementById('pw-super-input').value = (state.adminPasswords && state.adminPasswords.super) || state.adminPassword || '';
         document.getElementById('change-pw-error').classList.remove('visible');
         document.getElementById('change-pw-success').style.display = 'none';
         changePwModal.classList.add('open');
@@ -2377,30 +2346,22 @@
         if (!canManageSuper()) return;
         const oldV = document.getElementById('old-admin-pw-input').value.trim();
         const vSuper = document.getElementById('pw-super-input').value.trim();
-        const vCore = document.getElementById('pw-core-input').value.trim();
-        const vKahoot = document.getElementById('pw-kahoot-input').value.trim();
-        const vWits = document.getElementById('pw-wits-input').value.trim();
         const err = document.getElementById('change-pw-error');
-        if (oldV !== (state.adminPasswords.super || state.adminPassword)) {
-          err.textContent = '❌ รหัสผ่านหลัก (Super Host) ปัจจุบันไม่ถูกต้อง';
+        const currentPw = String((state.adminPasswords && state.adminPasswords.super) || state.adminPassword || '2569').trim();
+        if (oldV !== currentPw) {
+          err.textContent = '❌ รหัสผ่าน Host ปัจจุบันไม่ถูกต้อง';
           err.classList.add('visible');
           return;
         }
-        if (!vSuper || !vCore || !vKahoot || !vWits) {
-          err.textContent = '❌ กรุณาระบุรหัสผ่านให้ครบทั้ง 4 ระดับ (ห้ามเว้นว่าง)';
-          err.classList.add('visible');
-          return;
-        }
-        const uniqueSet = new Set([vSuper, vCore, vKahoot, vWits]);
-        if (uniqueSet.size < 4) {
-          err.textContent = '❌ รหัสผ่านทั้ง 4 ระดับต้องไม่ซ้ำกัน';
+        if (!vSuper) {
+          err.textContent = '❌ กรุณาระบุรหัสผ่าน Host ใหม่ (ห้ามเว้นว่าง)';
           err.classList.add('visible');
           return;
         }
         err.classList.remove('visible');
-        state.adminPasswords = { super: vSuper, core: vCore, kahoot: vKahoot, wits: vWits };
+        state.adminPasswords = { super: vSuper };
         state.adminPassword = vSuper;
-        try { localStorage.setItem(ADMIN_PW_STORAGE_KEY, JSON.stringify(state.adminPasswords)); } catch (e) {}
+        try { localStorage.setItem(ADMIN_PW_STORAGE_KEY, JSON.stringify({ super: vSuper })); } catch (e) {}
         document.getElementById('change-pw-success').style.display = 'block';
         syncAdminCore('admin_pw_changed');
       });
@@ -2430,6 +2391,42 @@
           try { localStorage.setItem(THEME_STORAGE_KEY, nextIsLight ? 'light' : 'dark'); } catch (e) {}
           triggerHapticVibration(25);
         });
+      }
+
+      // Fullscreen Toggle Button (ปลอดภัย ไม่กระทบตัวตน/การจำชื่อในเครื่อง)
+      const fsBtn = document.getElementById('tb-fullscreen-btn');
+      function updateFullscreenBtnUI() {
+        if (!fsBtn) return;
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fsBtn.innerHTML = isFs
+          ? '🗗<span class="tb-label-text"> แสดง URL</span>'
+          : '⛶<span class="tb-label-text"> เต็มจอ</span>';
+        fsBtn.classList.toggle('green-status', isFs);
+        fsBtn.title = isFs ? 'ออกจากโหมดเต็มจอ (กลับมาแสดงแถบ URL)' : 'เข้าสู่โหมดเต็มจอ (ซ่อนแถบ URL)';
+      }
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          try {
+            const docEl = document.documentElement;
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFs) {
+              const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+              if (typeof req === 'function') {
+                const res = req.call(docEl);
+                if (res && typeof res.catch === 'function') res.catch(() => {});
+              }
+            } else {
+              const ex = document.exitFullscreen || document.webkitExitFullscreen;
+              if (typeof ex === 'function') {
+                const res = ex.call(document);
+                if (res && typeof res.catch === 'function') res.catch(() => {});
+              }
+            }
+          } catch (e) {}
+          triggerHapticVibration(25);
+        });
+        document.addEventListener('fullscreenchange', updateFullscreenBtnUI);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenBtnUI);
       }
 
       // Manual Live Refresh Button (แก้ปัญหา iOS/Safari ตัด SSE ตอนล็อกจอ)
@@ -2714,7 +2711,7 @@
           const meta = getAdminLevelMeta(state.adminLevel);
           tbLbl.textContent = meta.short;
           topAdminBtn.style.display = 'inline-flex';
-          topAdminBtn.textContent = '🔄 สลับรหัส Host';
+          topAdminBtn.textContent = '👑 Host';
           leaveBtn.style.display = 'none';
           myPrizesBtn.style.display = 'none';
           document.getElementById('role-banner-icon').textContent = '👑';
